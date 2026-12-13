@@ -1,136 +1,168 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Kelola Pengguna Admin</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+@extends('layouts.admin')
 
-    <style>
-        @media (min-width: 992px) {
-            .sidebar {
-                width: 250px;
-                min-height: 100vh;
-                transition: margin-left .3s ease;
-            }
+@section('title', 'Kelola Pengguna')
+@section('page_title', 'Kelola Pengguna')
 
-            .sidebar-collapsed .sidebar {
-                margin-left: -250px;
-            }
-        }
-        .layout { overflow-x: hidden; }
-        .sidebar .nav-link { color: #adb5bd; border-radius: .5rem; }
-        .sidebar .nav-link:hover { color: #fff; background: rgba(255,255,255,.08); }
-        .sidebar .nav-link.active { color: #fff; background: #0d6efd; }
-    </style>
-</head>
-<body>
+@section('content')
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+        <h2 class="fw-bold mb-1">Kelola Pengguna</h2>
+        <p class="text-muted mb-0">Filter berdasarkan role, cari akun dengan cepat, atau tinjau pengajuan Organizer.</p>
+    </div>
+    <a href="{{ route('admin.users.create') }}" class="btn btn-primary">
+        <i class="bi bi-person-plus me-1"></i>Tambah Pengguna
+    </a>
+</div>
 
-    <div class="layout d-lg-flex">
+@if (session('success'))
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+@endif
 
-        <aside class="sidebar offcanvas-lg offcanvas-start bg-dark text-white flex-shrink-0"
-               tabindex="-1" id="sidebar" aria-labelledby="sidebarLabel">
+@if ($pendingOrganizers->isNotEmpty())
+    <div class="card border-warning shadow-sm mb-4">
+        <div class="card-header bg-warning-subtle">
+            <h5 class="mb-0 fw-bold"><i class="bi bi-person-check me-2"></i>Pengajuan Menjadi Organizer ({{ $pendingOrganizers->count() }})</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Nama</th>
+                        <th>Email</th>
+                        <th>No. HP</th>
+                        <th>Alasan / Organisasi</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($pendingOrganizers as $applicant)
+                        <tr>
+                            <td class="fw-semibold">{{ $applicant->name }}</td>
+                            <td>{{ $applicant->email }}</td>
+                            <td>{{ $applicant->no_hp ?: '-' }}</td>
+                            <td style="max-width: 320px;">{{ $applicant->organizer_reason ?: '-' }}</td>
+                            <td class="d-flex gap-2">
+                                <form action="{{ route('admin.users.approve-organizer', $applicant) }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="btn btn-sm btn-success">Setujui</button>
+                                </form>
+                                <form action="{{ route('admin.users.reject-organizer', $applicant) }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="btn btn-sm btn-danger">Tolak</button>
+                                </form>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
+@endif
 
-            <div class="offcanvas-header border-bottom border-secondary">
-                <h5 class="offcanvas-title" id="sidebarLabel">Dashboard Admin</h5>
-                <button type="button" class="btn-close btn-close-white"
-                        data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close"></button>
-            </div>
-
-            <div class="offcanvas-body d-flex flex-column p-3">
-                <ul class="nav nav-pills flex-column gap-1 mb-auto">
-                    <li class="nav-item">
-                        <a href="/DashboardAdmin" class="nav-link">
-                            Dashboard
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/ModerasiEvent" class="nav-link">
-                            Moderasi Event
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/KelolaPenggunaAdmin" class="nav-link active" aria-current="page">
-                            Kelola Pengguna
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/PantauTransaksiAdmin" class="nav-link">
-                            Pantau Transaksi
-                        </a>
-                    </li>
-                </ul>
-
-                <hr class="border-secondary">
-                <a href="/Logout" class="nav-link">
-                    <i class="bi bi-box-arrow-left me-2"></i>Logout
+{{-- Quick Role Tabs & Search Bar --}}
+<div class="card shadow-sm">
+    <div class="card-header bg-white py-3">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ route('admin.users', array_filter(['q' => $search, 'status' => $status])) }}"
+                   class="btn btn-sm {{ empty($role) ? 'btn-dark' : 'btn-outline-secondary' }}">
+                    Semua <span class="badge bg-light text-dark ms-1">{{ $roleCounts['all'] }}</span>
+                </a>
+                <a href="{{ route('admin.users', array_filter(['role' => 'Customer', 'q' => $search, 'status' => $status])) }}"
+                   class="btn btn-sm {{ $role === 'Customer' ? 'btn-info text-dark fw-semibold' : 'btn-outline-secondary' }}">
+                    Customer <span class="badge bg-light text-dark ms-1">{{ $roleCounts['Customer'] }}</span>
+                </a>
+                <a href="{{ route('admin.users', array_filter(['role' => 'Organizer', 'q' => $search, 'status' => $status])) }}"
+                   class="btn btn-sm {{ $role === 'Organizer' ? 'btn-primary fw-semibold' : 'btn-outline-secondary' }}">
+                    Organizer <span class="badge bg-light text-dark ms-1">{{ $roleCounts['Organizer'] }}</span>
+                </a>
+                <a href="{{ route('admin.users', array_filter(['role' => 'Admin', 'q' => $search, 'status' => $status])) }}"
+                   class="btn btn-sm {{ $role === 'Admin' ? 'btn-secondary fw-semibold' : 'btn-outline-secondary' }}">
+                    Admin <span class="badge bg-light text-dark ms-1">{{ $roleCounts['Admin'] }}</span>
                 </a>
             </div>
-        </aside>
 
-        <div class="flex-grow-1 min-vw-0">
-
-            <nav class="navbar bg-light border-bottom">
-                <div class="container-fluid">
-                    <button class="btn btn-outline-secondary" type="button"
-                            id="sidebarToggle" aria-controls="sidebar" aria-label="Toggle menu">
-                        <i class="bi bi-list fs-5"></i>
-                    </button>
-                    <span class="navbar-brand mb-0 h1 ms-2 me-auto">Dashboard Admin</span>
-                </div>
-            </nav>
-
-            <main class="container-fluid p-3 p-lg-4">
-                <div class="d-flex align-items-center justify-content-between">
-                    <h1>Daftar Pengguna</h1>
-<!--                     <a href="/TambahPenggunaAdmin" class="btn btn-primary">Tambah Pengguna</a>
- -->                </div>
-
-                <div class="table-responsive">
-                    <table class="table table-danger">
-                        <thead>
-                            <tr>
-                                <th scope="col">Nama Pengguna</th>
-                                <th scope="col">Email</th>
-                                <th scope="col">No HP</th>
-                                <th scope="col">Role</th>
-                                <th scope="col">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <th scope="row">Rika Siti Haliza</th>
-                                <td>rika@example.com</td>
-                                <td>08123456789</td>
-                                <td><span class="badge bg-primary">customer</span></td>
-                                <td>
-                                    <div class="d-flex gap-3">
-                                        <a class="text-primary text-decoration-none" href="/EditPengguna">Edit</a>
-                                        <a class="text-danger text-decoration-none" href="">Delete</a>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </main>
+            <form action="{{ route('admin.users') }}" method="GET" class="d-flex flex-wrap gap-2">
+                @if ($role)
+                    <input type="hidden" name="role" value="{{ $role }}">
+                @endif
+                <input type="text" name="q" value="{{ $search ?? '' }}" class="form-control form-control-sm" style="width: 210px;" placeholder="Cari nama, email, no. HP...">
+                <select name="status" class="form-select form-select-sm" style="width: 140px;" onchange="this.form.submit()">
+                    <option value="">Semua Status</option>
+                    <option value="Aktif" {{ $status === 'Aktif' ? 'selected' : '' }}>Aktif</option>
+                    <option value="Nonaktif" {{ $status === 'Nonaktif' ? 'selected' : '' }}>Nonaktif</option>
+                </select>
+                <button type="submit" class="btn btn-sm btn-primary">Cari</button>
+                @if (! empty($search) || ! empty($role) || ! empty($status))
+                    <a href="{{ route('admin.users') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+                @endif
+            </form>
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Nama</th>
+                    <th>Email</th>
+                    <th>No. HP</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($users as $user)
+                    @php
+                        $roleBadge = match ($user->role_pengguna) {
+                            'Admin' => 'bg-dark text-white',
+                            'Organizer' => 'bg-primary text-white',
+                            default => 'bg-info text-dark',
+                        };
+                    @endphp
+                    <tr>
+                        <td class="fw-semibold">{{ $user->name }}</td>
+                        <td>{{ $user->email }}</td>
+                        <td>{{ $user->no_hp ?: '-' }}</td>
+                        <td><span class="badge {{ $roleBadge }}">{{ $user->role_pengguna }}</span></td>
+                        <td>
+                            <span class="badge {{ $user->status_akun === 'Aktif' ? 'bg-success' : 'bg-secondary' }}">
+                                {{ $user->status_akun }}
+                            </span>
+                        </td>
+                        <td class="d-flex gap-2">
+                            <a href="{{ route('admin.users.edit', $user) }}" class="btn btn-sm btn-warning">Edit</a>
+                            @if ($user->id !== auth()->id())
+                                <form action="{{ route('admin.users.destroy', $user) }}" method="POST" onsubmit="return confirm('Hapus pengguna ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
+                                </form>
+                            @endif
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">Tidak ada pengguna yang sesuai dengan pencarian/filter.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 
-    <script>
-        const toggleBtn = document.getElementById('sidebarToggle');
-        const sidebarEl = document.getElementById('sidebar');
-
-        toggleBtn.addEventListener('click', () => {
-            if (window.innerWidth >= 992) {
-                document.documentElement.classList.toggle('sidebar-collapsed');
-            } else {
-                bootstrap.Offcanvas.getOrCreateInstance(sidebarEl).toggle();
-            }
-        });
-    </script>
-</body>
-</html>
+    @if ($users->hasPages())
+        <div class="card-footer bg-white d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 py-3">
+            <small class="text-muted">
+                Menampilkan {{ $users->firstItem() }}–{{ $users->lastItem() }} dari {{ $users->total() }} pengguna
+            </small>
+            <div>
+                {{ $users->links() }}
+            </div>
+        </div>
+    @endif
+</div>
+@endsection

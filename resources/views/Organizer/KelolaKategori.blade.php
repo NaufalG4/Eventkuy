@@ -1,163 +1,155 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Dashboard Organizer</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+@extends('layouts.organizer')
 
-    <style>
-        @media (min-width: 992px) {
-            .sidebar {
-                width: 250px;
-                min-height: 100vh;
-                transition: margin-left .3s ease;
-            }
+@section('title', 'Kelola Kategori')
+@section('page_title', 'Kelola Kategori')
 
-            .sidebar-collapsed .sidebar {
-                margin-left: -250px;
-            }
-        }
-        .layout { overflow-x: hidden; }
-        .sidebar .nav-link { color: #adb5bd; border-radius: .5rem; }
-        .sidebar .nav-link:hover { color: #fff; background: rgba(255,255,255,.08); }
-        .sidebar .nav-link.active { color: #fff; background: #0d6efd; }
-    </style>
-</head>
-<body>
-
-    <div class="layout d-lg-flex">
-
-      <aside class="sidebar offcanvas-lg offcanvas-start bg-dark text-white flex-shrink-0"
-               tabindex="-1" id="sidebar" aria-labelledby="sidebarLabel">
-
-            <div class="offcanvas-header border-bottom border-secondary">
-                <h5 class="offcanvas-title" id="sidebarLabel">Dashboard Organizer</h5>
-                <button type="button" class="btn-close btn-close-white"
-                        data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close"></button>
-            </div>
-
-            <div class="offcanvas-body d-flex flex-column p-3">
-                <ul class="nav nav-pills flex-column gap-1 mb-auto">
-                    <li class="nav-item">
-                        <a href="/Dashboard" class="nav-link">
-                            Dashboard
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/KelolaEvent" class="nav-link">
-                            Kelola Event
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/KelolaKategori" class="nav-link active" aria-current="page">
-                            Kelola Kategori
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/Moderasi" class="nav-link">
-                            Moderasi
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/DaftarPeserta" class="nav-link">
-                            Daftar Peserta
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/Penjualan" class="nav-link">
-                            Penjualan
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/ValidasiTiket" class="nav-link">
-                            Validasi Tiket
-                        </a>
-                    </li>
-                </ul>
-
-                <hr class="border-secondary">
-                <form action="/logout" method="POST">
-                    @csrf
-                    <button type="submit" class="btn btn-outline-danger w-100">
-                        <i class="bi bi-box-arrow-left me-2"></i>Logout
-                    </button>
-                </form>
-            </div>
-        </aside>
-
-        <div class="flex-grow-1 min-vw-0">
-
-            <nav class="navbar bg-light border-bottom">
-                <div class="container-fluid">
-                    <button class="btn btn-outline-secondary" type="button"
-                            id="sidebarToggle" aria-controls="sidebar" aria-label="Toggle menu">
-                        <i class="bi bi-list fs-5"></i>
-                    </button>
-                    <span class="navbar-brand mb-0 h1 ms-2 me-auto">Dashboard Organizer</span>
-                </div>
-            </nav>
-
-            <main class="container-fluid p-3 p-lg-4">
-                <div class="d-flex align-items-center justify-content-between">
-                    <h1>Kelola Kategori: Besok Konser</h1>
-                    <a href="/TambahKategori" class="btn btn-primary">Tambah Kategori</a>
-                </div>
-
-                <div class="table-responsive">
-                    <table class="table table-danger">
-                        <thead>
-                            <tr>
-                                <th scope="col">Nama Kategori Tiket</th>
-                                <th scope="col">Kuota</th>
-                                <th scope="col">Harga</th>
-                                <th scope="col">Deskripsi Benefit</th>
-                                <th scope="col">Status</th>
-                                <th scope="col">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <th scope="row">VIP</th>
-                                <td>
-                                    <a class="text-primary text-decoration-none" href="/LihatKuota">Lihat Kuota</a>
-                                </td>
-                                <td>Rp500.000</td>
-                                <td>
-                                    <a class="text-primary text-decoration-none" href="/">View more</a>
-                                </td>
-                                <td>
-                                    <span class="badge bg-success">Active</span>
-                                </td>
-                                <td>
-                                    <div class="d-flex gap-3">
-                                        
-                                        <a class="text-primary text-decoration-none" href="/EditEvent">Edit</a>
-                                        <a class="text-danger text-decoration-none" href="">Delete</a>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </main>
-        </div>
+@section('content')
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <h2 class="mb-0">Kelola Kategori Tiket</h2>
+    <div class="d-flex flex-wrap gap-2">
+        <form action="{{ route('organizer.categories') }}" method="GET">
+            <select name="event_id" class="form-select" onchange="this.form.submit()">
+                <option value="">Semua Event</option>
+                @foreach ($events as $ev)
+                    <option value="{{ $ev->id }}" {{ (string) $selectedEventId === (string) $ev->id ? 'selected' : '' }}>
+                        {{ $ev->judul }}
+                    </option>
+                @endforeach
+            </select>
+        </form>
+        <a href="{{ route('organizer.quotas') }}" class="btn btn-outline-secondary">Lihat Kuota</a>
+        <a href="{{ route('organizer.categories.create') }}" class="btn btn-primary">Tambah Kategori</a>
     </div>
+</div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+@if (session('success'))
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+@endif
+@if (session('error'))
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ session('error') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+@endif
+@if ($errors->any())
+    <div class="alert alert-danger">
+        <ul class="mb-0 ps-3 small">
+            @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
 
-    <script>
-        const toggleBtn = document.getElementById('sidebarToggle');
-        const sidebarEl = document.getElementById('sidebar');
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Event</th>
+                    <th>Nama Kategori</th>
+                    <th>Harga</th>
+                    <th>Kuota</th>
+                    <th>Terjual</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($categories as $category)
+                    <tr>
+                        <td>{{ $category->event->judul }}</td>
+                        <td>
+                            <div class="fw-semibold">{{ $category->nama_kategori }}</div>
+                            @if ($category->deskripsi_benefit)
+                                <small class="text-muted">{{ Str::limit($category->deskripsi_benefit, 50) }}</small>
+                            @endif
+                        </td>
+                        <td>Rp {{ number_format($category->harga, 0, ',', '.') }}</td>
+                        <td>{{ $category->kuota }}</td>
+                        <td>{{ $category->terjual }}</td>
+                        <td>
+                            <span class="badge {{ $category->status_kategori === 'Tersedia' ? 'bg-success' : 'bg-secondary' }}">
+                                {{ $category->status_kategori }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <button type="button" class="btn btn-sm btn-warning"
+                                        data-bs-toggle="modal" data-bs-target="#editCatModal{{ $category->id }}">
+                                    Edit
+                                </button>
+                                @if ($category->terjual == 0)
+                                    <form action="{{ route('organizer.categories.destroy', $category) }}" method="POST"
+                                          onsubmit="return confirm('Hapus kategori {{ addslashes($category->nama_kategori) }}?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+                                    </form>
+                                @else
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" disabled title="Sudah ada tiket terjual">Hapus</button>
+                                @endif
+                            </div>
+                        </td>
+                    </tr>
 
-        toggleBtn.addEventListener('click', () => {
-            if (window.innerWidth >= 992) {
-                document.documentElement.classList.toggle('sidebar-collapsed');
-            } else {
-                bootstrap.Offcanvas.getOrCreateInstance(sidebarEl).toggle();
-            }
-        });
-    </script>
-</body>
-</html>
+                    {{-- Modal Edit Kategori --}}
+                    <div class="modal fade" id="editCatModal{{ $category->id }}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title fw-bold">Edit Kategori: {{ $category->nama_kategori }}</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <form action="{{ route('organizer.categories.update', $category) }}" method="POST">
+                                    @csrf
+                                    @method('PUT')
+                                    <div class="modal-body">
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold small">Nama Kategori</label>
+                                            <input type="text" name="nama_kategori" class="form-control" value="{{ $category->nama_kategori }}" required>
+                                        </div>
+                                        <div class="row g-2 mb-3">
+                                            <div class="col-6">
+                                                <label class="form-label fw-semibold small">Harga (Rp)</label>
+                                                <input type="number" name="harga" class="form-control" min="0" value="{{ $category->harga }}" required>
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label fw-semibold small">Kuota (min {{ max(1, $category->terjual) }})</label>
+                                                <input type="number" name="kuota" class="form-control" min="{{ max(1, $category->terjual) }}" value="{{ $category->kuota }}" required>
+                                            </div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold small">Status</label>
+                                            <select name="status_kategori" class="form-select" required>
+                                                <option value="Tersedia" {{ $category->status_kategori === 'Tersedia' ? 'selected' : '' }}>Tersedia</option>
+                                                <option value="Habis" {{ $category->status_kategori === 'Habis' ? 'selected' : '' }}>Habis</option>
+                                                <option value="Ditutup" {{ $category->status_kategori === 'Ditutup' ? 'selected' : '' }}>Ditutup</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="form-label fw-semibold small">Deskripsi / Benefit</label>
+                                            <textarea name="deskripsi_benefit" class="form-control" rows="2">{{ $category->deskripsi_benefit }}</textarea>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                                        <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                @empty
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">Belum ada kategori tiket.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
+@endsection

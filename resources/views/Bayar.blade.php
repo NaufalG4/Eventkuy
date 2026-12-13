@@ -1,118 +1,191 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bayar</title>
+@extends('layouts.customer')
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+@section('title', 'Pembayaran - EventKuy')
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kenwheeler/slick@v2.0.1/slick/slick.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kenwheeler/slick@v2.0.1/slick/slick-theme.css">
+@section('content')
+<div class="container my-4 my-lg-5">
+    <div class="ek-stepper">
+        <span class="ek-step done"><i class="bi bi-check-circle-fill"></i> Data Pemesan</span>
+        <i class="bi bi-chevron-right text-muted"></i>
+        <span class="ek-step active"><i class="bi bi-2-circle-fill"></i> Pembayaran</span>
+        <i class="bi bi-chevron-right text-muted"></i>
+        <span class="ek-step"><i class="bi bi-3-circle"></i> E-Tiket Terbit</span>
+    </div>
 
-    <script src="https://code.jquery.com/jquery-4.0.0.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/kenwheeler/slick@v2.0.1/slick/slick.min.js"></script>
-
-</head>
-<body>
-    
-      <nav class="navbar navbar-expand-lg bg-body-tertiary">
-            <div class="container-fluid">
-                <a class="navbar-brand" href="#">
-                    <img src="/img/EventKuy-Logo.png" height="50px" width="auto" alt="EventKuy Logo">
-                </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <li class="nav-item">
-                    <a class="nav-link active" aria-current="page" href="/Dashboardcus">Home</a>
-                    </li>
-
-                    @auth
-                        <li class="nav-item">
-                            <a class="nav-link" href="/HistoryUser">My History</a>
-                        </li>
-                    @endauth
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="/AllEvent">Eksplor Event</a>
-                    </li>
-
-                    
-                </ul>
-                <form class="d-flex" role="search">
-                    <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search"/>
-                    <button class="btn btn-outline-success" type="submit">Search</button>
-                </form>
-
-                @guest
-                    <div class="d-flex align-items-center ms-3">
-                        <a class="btn btn-outline-primary me-2" href="/SignIn">Sign in</a>
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="ek-card p-4 p-md-5 text-center">
+                @php
+                    $payBadge = match($order->status_pembayaran) {
+                        'Sudah Bayar' => 'bg-success',
+                        'Dibatalkan' => 'bg-danger',
+                        default => 'bg-warning text-dark',
+                    };
+                @endphp
+                <span class="badge {{ $payBadge }} rounded-pill px-3 py-2 mb-3">
+                    {{ strtoupper($order->status_pembayaran) }}
+                </span>
+                <h3 class="fw-bold mb-1">{{ $order->status_pembayaran === 'Dibatalkan' ? 'Pesanan Kedaluwarsa / Dibatalkan' : 'Selesaikan Pembayaran' }}</h3>
+                <p class="text-muted small mb-2">Order No: <strong>{{ $order->order_number }}</strong></p>
+                @if ($order->status_pembayaran === 'Belum Bayar' && $order->expires_at)
+                    <div class="alert alert-warning py-2 px-3 small d-inline-block mb-3">
+                        <i class="bi bi-clock me-1"></i>Batas waktu bayar: <strong id="payCountdown" data-expires="{{ $order->expires_at->toIso8601String() }}">--:--:--</strong>
                     </div>
-                @endguest
+                @endif
 
-                @auth
-                    <div class="d-flex align-items-center ms-3">
-                        <form action="{{ url('/logout') }}" method="POST">
-                            @csrf
-                            <button type="submit" class="btn btn-outline-danger me-2">Logout</button>
-                        </form>
+                <div class="bg-light rounded-4 p-4 mb-4">
+                    <small class="text-muted d-block mb-1">Total Tagihan</small>
+                    <div class="ek-price display-6 mb-3">Rp {{ number_format($order->total_harga, 0, ',', '.') }}</div>
+
+                    @if ($order->status_pembayaran !== 'Sudah Bayar')
+                        <div class="border-top pt-3 mt-3">
+                            <div class="d-flex justify-content-between small mb-3">
+                                <span class="text-muted">Metode Pembayaran</span>
+                                <span class="badge bg-primary-subtle text-primary px-3 py-1 fw-bold">{{ $order->metode_pembayaran }}</span>
+                            </div>
+
+                            @if ($order->metode_pembayaran === 'QRIS')
+                                <div class="bg-white border rounded-4 p-4 d-flex flex-column align-items-center">
+                                    <span class="fw-bold text-primary small mb-2">
+                                        <i class="bi bi-qr-code-scan me-1"></i>Scan QRIS untuk Membayar
+                                    </span>
+                                    <div id="qrisPayBox"
+                                         data-payload="EVENTKUY-QRIS|{{ $order->order_number }}|{{ $order->total_harga }}"
+                                         class="p-2 bg-white border rounded-3 mb-2 d-flex align-items-center justify-content-center"
+                                         style="width: 180px; height: 180px;">
+                                        <img src="/img/qr.webp" alt="QRIS EventKuy" class="img-fluid" style="max-width: 160px;">
+                                    </div>
+                                    <small class="text-muted">Merchant: <strong>EventKuy Official</strong></small>
+                                    <small class="text-muted">Dukung GoPay, OVO, DANA, ShopeePay, dan Mobile Banking</small>
+                                </div>
+                            @elseif ($order->metode_pembayaran === 'Virtual Account')
+                                @php
+                                    $vaCode = '8808' . str_pad((string) $order->id, 4, '0', STR_PAD_LEFT) . str_pad((string) ($order->user_id % 10000), 4, '0', STR_PAD_LEFT);
+                                @endphp
+                                <div class="bg-white border rounded-4 p-3 text-start">
+                                    <small class="text-muted d-block mb-1">Nomor Virtual Account (BCA / Mandiri / BNI)</small>
+                                    <div class="d-flex justify-content-between align-items-center gap-2">
+                                        <span class="fs-5 fw-bolder text-primary" id="paymentCode">{{ $vaCode }}</span>
+                                        <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3" onclick="copyPaymentCode('{{ $vaCode }}', this)">
+                                            <i class="bi bi-clipboard me-1"></i>Salin Kode
+                                        </button>
+                                    </div>
+                                    <small class="text-muted d-block mt-2">Masukkan nomor Virtual Account di atas pada menu transfer VA di m-Banking kamu.</small>
+                                </div>
+                            @else
+                                @php $rekNumber = '1234567890'; @endphp
+                                <div class="bg-white border rounded-4 p-3 text-start">
+                                    <small class="text-muted d-block mb-1">Transfer Bank BCA a.n. <strong>PT EventKuy Indonesia</strong></small>
+                                    <div class="d-flex justify-content-between align-items-center gap-2">
+                                        <span class="fs-5 fw-bolder text-primary" id="paymentCode">1234 5678 90</span>
+                                        <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3" onclick="copyPaymentCode('{{ $rekNumber }}', this)">
+                                            <i class="bi bi-clipboard me-1"></i>Salin Rekening
+                                        </button>
+                                    </div>
+                                    <small class="text-muted d-block mt-2">Cantumkan Order No <strong>{{ $order->order_number }}</strong> pada berita transfer.</small>
+                                </div>
+                            @endif
+                        </div>
+                    @endif
+                </div>
+
+                <div class="text-start border rounded-3 p-3 mb-4 small">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted">Event</span>
+                        <strong>{{ $order->event->judul }}</strong>
                     </div>
-                @endauth
-            </div>
-    </nav>
-
-
-    <div class="container">
-        <div class="row">
-            <div class="col-12">
-                <div class="card w-100 text-center">
-                        <div class="card-body">
-                        <h5 class="card-title"><b>Pembayaran</b></h5>
-                        <h6 id="status">BELUM BAYAR</h6>
-                        <h6 id="bayarKe">Metode: Transfer Bank</h6>
-                        <h6 id="Nomor">Nomor Rekening: 1234567890</h6>
-                        <table class="table p-5">
-                            <thead>
-                                <tr>
-                                    <th>Judul Konser</th>
-                                    <th>Quantity</th>
-                                    <th>Tanggal</th>
-                                    <th>Subtotal</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>Besok Konser</td>
-                                    <td>2</td>
-                                    <td>2023-10-15</td>
-                                    <td>Rp 200.000</td>
-                                </tr>
-                            </tbody>
-                        </table>
-
-                        <a href="/TampilanTiket" class="btn btn-primary w-100 d-none" id="lihatTiket">Lihat Tiket</a>
-                        <button class="btn btn-primary w-100 mt-2" id="bayarSekarang">Bayar Sekarang</button>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted">Kategori</span>
+                        <span>{{ $order->category->nama_kategori }} ({{ $order->quantity }}x)</span>
+                    </div>
+                    @if ($order->kode_promo)
+                        <div class="d-flex justify-content-between mb-1 text-success">
+                            <span>Promo ({{ $order->kode_promo }})</span>
+                            <strong>- Rp {{ number_format($order->diskon, 0, ',', '.') }}</strong>
+                        </div>
+                    @endif
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Pemesan</span>
+                        <span>{{ $order->nama_pemesan }}</span>
                     </div>
                 </div>
+
+                @if ($order->status_pembayaran === 'Sudah Bayar')
+                    <a href="{{ route('customer.ticket', $order) }}" class="btn btn-success btn-lg w-100 rounded-3">
+                        <i class="bi bi-ticket-perforated me-2"></i>Lihat E-Tiket Saya
+                    </a>
+                @elseif ($order->status_pembayaran === 'Dibatalkan')
+                    <div class="alert alert-danger small mb-3">
+                        Pesanan ini telah dibatalkan karena melewati batas waktu pembayaran 24 jam.
+                    </div>
+                    <a href="{{ route('events.show', $order->event) }}" class="btn btn-ek-primary btn-lg w-100">
+                        Pesan Ulang Tiket
+                    </a>
+                @else
+                    <form action="{{ route('customer.pay.confirm', $order) }}" method="POST" class="mb-2">
+                        @csrf
+                        <button type="submit" id="confirmPayBtn" class="btn btn-ek-primary btn-lg w-100">
+                            <i class="bi bi-shield-check me-2"></i>Konfirmasi &amp; Bayar Sekarang
+                        </button>
+                    </form>
+                    <form action="{{ route('customer.order.cancel', $order) }}" method="POST" onsubmit="return confirm('Batalkan pesanan ini?');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-outline-danger btn-sm w-100 rounded-3">
+                            <i class="bi bi-x-circle me-1"></i>Batalkan Pesanan
+                        </button>
+                    </form>
+                @endif
             </div>
         </div>
     </div>
+</div>
+@endsection
 
-    <script>
-        // Kalau tombol "Bayar Sekarang" diklik, ubah status menjadi "SUDAH BAYAR" dan tampilkan tombol "Lihat Tiket", hilangkan metode pebayaran dan nomor rekening
-        $('#bayarSekarang').click(function() {
-            $('#status').text('SUDAH BAYAR');
-            $('#bayarKe').hide();
-            $('#Nomor').hide();
-            $('#lihatTiket').removeClass('d-none');
-            $(this).hide();
+@push('scripts')
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js">
+    const countdownEl = document.getElementById('payCountdown');
+    if (countdownEl) {
+        const expTime = new Date(countdownEl.dataset.expires).getTime();
+        const updateTimer = () => {
+            const diff = expTime - Date.now();
+            if (diff <= 0) {
+                countdownEl.textContent = 'Waktu Habis';
+                const btn = document.getElementById('confirmPayBtn');
+                if (btn) btn.disabled = true;
+                return;
+            }
+            const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
+            const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+            const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+            countdownEl.textContent = `${h}:${m}:${s}`;
+        };
+        updateTimer();
+        setInterval(updateTimer, 1000);
+    }
+</script>
+<script>
+    const qrisBox = document.getElementById('qrisPayBox');
+    if (qrisBox && typeof QRCode !== 'undefined') {
+        const payload = qrisBox.dataset.payload;
+        qrisBox.innerHTML = '';
+        new QRCode(qrisBox, {
+            text: payload,
+            width: 160,
+            height: 160,
+            colorDark: '#162238',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M
         });
-    </script>
+    }
 
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-</body>
-</html>
+    function copyPaymentCode(code, btn) {
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(code);
+        }
+        const original = btn.innerHTML;
+        btn.innerHTML = '<i class="bi bi-check2 me-1"></i>Tersalin';
+        setTimeout(() => { btn.innerHTML = original; }, 1800);
+    }
+</script>
+@endpush

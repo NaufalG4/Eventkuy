@@ -1,146 +1,48 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Dashboard Organizer</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+@extends('layouts.organizer')
 
-    <style>
-        @media (min-width: 992px) {
-            .sidebar {
-                width: 250px;
-                min-height: 100vh;
-                transition: margin-left .3s ease;
-            }
+@section('title', 'Lihat Kuota')
+@section('page_title', 'Lihat Kuota')
 
-            .sidebar-collapsed .sidebar {
-                margin-left: -250px;
-            }
-        }
-        .layout { overflow-x: hidden; }
-        .sidebar .nav-link { color: #adb5bd; border-radius: .5rem; }
-        .sidebar .nav-link:hover { color: #fff; background: rgba(255,255,255,.08); }
-        .sidebar .nav-link.active { color: #fff; background: #0d6efd; }
-    </style>
-</head>
-<body>
+@section('content')
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Kuota Tiket</h2>
+    <a href="{{ route('organizer.categories') }}" class="btn btn-secondary">Kembali</a>
+</div>
 
-    <div class="layout d-lg-flex">
-
-       <aside class="sidebar offcanvas-lg offcanvas-start bg-dark text-white flex-shrink-0"
-               tabindex="-1" id="sidebar" aria-labelledby="sidebarLabel">
-
-            <div class="offcanvas-header border-bottom border-secondary">
-                <h5 class="offcanvas-title" id="sidebarLabel">Dashboard Organizer</h5>
-                <button type="button" class="btn-close btn-close-white"
-                        data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close"></button>
-            </div>
-
-            <div class="offcanvas-body d-flex flex-column p-3">
-                <ul class="nav nav-pills flex-column gap-1 mb-auto">
-                    <li class="nav-item">
-                        <a href="/Dashboard" class="nav-link ">
-                            Dashboard
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/KelolaEvent" class="nav-link">
-                            Kelola Event
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/KelolaKategori" class="nav-link">
-                            Kelola Kategori
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/Moderasi" class="nav-link">
-                            Moderasi
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/DaftarPeserta" class="nav-link active" aria-current="page">
-                            Daftar Peserta
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/Penjualan" class="nav-link">
-                            Penjualan
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/ValidasiTiket" class="nav-link">
-                            Validasi Tiket
-                        </a>
-                    </li>
-                </ul>
-
-                <hr class="border-secondary">
-                <form action="/logout" method="POST">
-                    @csrf
-                    <button type="submit" class="btn btn-outline-danger w-100">
-                        <i class="bi bi-box-arrow-left me-2"></i>Logout
-                    </button>
-                </form>
-            </div>
-        </aside>
-        <div class="flex-grow-1 min-vw-0">
-
-            <nav class="navbar bg-light border-bottom">
-                <div class="container-fluid">
-                    <button class="btn btn-outline-secondary" type="button"
-                            id="sidebarToggle" aria-controls="sidebar" aria-label="Toggle menu">
-                        <i class="bi bi-list fs-5"></i>
-                    </button>
-                    <span class="navbar-brand mb-0 h1 ms-2 me-auto">Dashboard Organizer</span>
-                </div>
-            </nav>
-
-            <main class="container-fluid p-3 p-lg-4">
-                <div class="d-flex align-items-center justify-content-between">
-                    <h1>Kuota Tiket: Besok Konser</h1>
-                    <a href="/KelolaKategori" class="btn btn-primary">Kembali</a>
-                </div>
-
-                <div class="table-responsive">
-                    <table class="table table-danger">
-                        <thead>
-                            <tr>
-                                <th scope="col">Nama Kategori Tiket</th>
-                                <th scope="col">Kuota Terjual</th>
-                                <th scope="col">Sisa Kuota</th>
-                                <th scope="col">Total Kuota</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <th scope="row">VIP</th>
-                                <td>80</td>
-                                <td>20</td>
-                                <td>100</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </main>
-        </div>
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Event</th>
+                    <th>Kategori</th>
+                    <th>Kuota Total</th>
+                    <th>Terjual</th>
+                    <th>Sisa Kuota</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($categories as $category)
+                    <tr>
+                        <td>{{ $category->event->judul }}</td>
+                        <td class="fw-semibold">{{ $category->nama_kategori }}</td>
+                        <td>{{ $category->kuota }}</td>
+                        <td>{{ $category->terjual }}</td>
+                        <td class="fw-bold">{{ $category->sisaKuota() }}</td>
+                        <td>
+                            <span class="badge {{ $category->sisaKuota() > 0 ? 'bg-success' : 'bg-danger' }}">
+                                {{ $category->sisaKuota() > 0 ? 'Tersedia' : 'Habis' }}
+                            </span>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">Belum ada data kuota.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
     </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-
-    <script>
-        const toggleBtn = document.getElementById('sidebarToggle');
-        const sidebarEl = document.getElementById('sidebar');
-
-        toggleBtn.addEventListener('click', () => {
-            if (window.innerWidth >= 992) {
-                document.documentElement.classList.toggle('sidebar-collapsed');
-            } else {
-                bootstrap.Offcanvas.getOrCreateInstance(sidebarEl).toggle();
-            }
-        });
-    </script>
-</body>
-</html>
+</div>
+@endsection

@@ -1,135 +1,150 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HistoryUser</title>
+@extends('layouts.customer')
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+@section('title', 'Tiket & Riwayat Pesanan - EventKuy')
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kenwheeler/slick@v2.0.1/slick/slick.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kenwheeler/slick@v2.0.1/slick/slick-theme.css">
+@section('content')
+<div class="container my-4 my-lg-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Tiket &amp; Riwayat Pesanan</h2>
+            <p class="text-muted mb-0">Kelola pesanan yang menunggu pembayaran, ajukan refund, dan akses e-tiket aktifmu.</p>
+        </div>
+        <a href="{{ route('events.index') }}" class="btn btn-ek-primary rounded-pill px-3">Cari Event Lain</a>
+    </div>
 
-    <script src="https://code.jquery.com/jquery-4.0.0.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/kenwheeler/slick@v2.0.1/slick/slick.min.js"></script>
+    @if (session('error'))
+        <div class="alert alert-danger">{{ session('error') }}</div>
+    @endif
 
-
-        <style>
-        /* 1. Paksa semua item accordion untuk memiliki border-radius di semua sudutnya */
-        .custom-accordion .accordion-item {
-            border-radius: 8px !important; /* Ubah angka ini sesuai tingkat kebulatan yang diinginkan */
-            margin-bottom: 10px; /* Memberi jarak antar item agar bentuk rounded-nya terlihat jelas */
-            border: 1px solid rgba(0,0,0,.125) !important; /* Memastikan border bawah tetap muncul */
-        }
-
-        /* 2. Sesuaikan header/tombol accordion agar mengikuti kebulatan itemnya saat ditutup */
-        .custom-accordion .accordion-button {
-            border-top-left-radius: 8px !important;
-            border-top-right-radius: 8px !important;
-            border-bottom-left-radius: 8px !important;
-            border-bottom-right-radius: 8px !important;
-        }
-
-        /* 3. Ketika accordion dibuka (active/expanded), kembalikan sudut bawah tombol menjadi siku-siku 
-            agar menyatu dengan rapi dengan konten di bawahnya */
-        .custom-accordion .accordion-button:not(.collapsed) {
-            border-bottom-left-radius: 0px !important;
-            border-bottom-right-radius: 0px !important;
-        }
-
-        /* 4. Pastikan bagian konten bawah (body) juga memiliki rounded di sudut bawahnya */
-        .custom-accordion .accordion-item:last-of-type .accordion-collapse {
-            border-bottom-left-radius: 8px !important;
-            border-bottom-right-radius: 8px !important;
-        }
-    </style>
-
-</head>
-<body>
-    <nav class="navbar navbar-expand-lg bg-body-tertiary">
-            <div class="container-fluid">
-                <a class="navbar-brand" href="#">
-                    <img src="/img/EventKuy-Logo.png" height="50px" width="auto" alt="EventKuy Logo">
-                </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <li class="nav-item">
-                    <a class="nav-link active" aria-current="page" href="/Dashboardcus">Home</a>
-                    </li>
-
-                    @auth
-                        <li class="nav-item">
-                            <a class="nav-link" href="/HistoryUser">My History</a>
-                        </li>
-                    @endauth
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="/AllEvent">Eksplor Event</a>
-                    </li>
-
-                    
-                </ul>
-                <form class="d-flex" role="search">
-                    <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search"/>
-                    <button class="btn btn-outline-success" type="submit">Search</button>
-                </form>
-
-                @guest
-                    <div class="d-flex align-items-center ms-3">
-                        <a class="btn btn-outline-primary me-2" href="/SignIn">Sign in</a>
+    <div class="d-flex flex-column gap-3">
+        @forelse ($orders as $order)
+            @php
+                $badgeClass = match ($order->status_pembayaran) {
+                    'Sudah Bayar' => 'bg-success',
+                    'Menunggu Refund' => 'bg-info text-dark',
+                    'Direfund' => 'bg-secondary',
+                    default => 'bg-warning text-dark',
+                };
+            @endphp
+            <div class="ek-card p-3 p-md-4">
+                <div class="row align-items-center g-3">
+                    <div class="col-md-2">
+                        <img src="{{ $order->event->banner_url }}" class="img-fluid rounded-3 w-100" style="height: 90px; object-fit: cover;" alt="{{ $order->event->judul }}">
                     </div>
-                @endguest
-
-                @auth
-                    <div class="d-flex align-items-center ms-3">
-                        <form action="{{ url('/logout') }}" method="POST">
-                            @csrf
-                            <button type="submit" class="btn btn-outline-danger me-2">Logout</button>
-                        </form>
+                    <div class="col-md-5">
+                        <div class="d-flex flex-wrap gap-1 mb-1">
+                            <span class="badge {{ $badgeClass }}">{{ $order->status_pembayaran }}</span>
+                            @if ($order->kode_promo)
+                                <span class="badge bg-primary-subtle text-primary">Promo: {{ $order->kode_promo }}</span>
+                            @endif
+                            @if ($order->hasUsedTickets())
+                                <span class="badge bg-dark">Tiket Sudah Digunakan</span>
+                            @endif
+                        </div>
+                        <h5 class="fw-bold mb-1">{{ $order->event->judul }}</h5>
+                        <small class="text-muted d-block">{{ $order->order_number }} &bull; {{ $order->category->nama_kategori }} ({{ $order->quantity }} tiket)</small>
+                        @if (in_array($order->status_pembayaran, ['Menunggu Refund', 'Direfund'], true))
+                            @if ($order->refund_method)
+                                <small class="text-muted d-block mt-1">
+                                    <i class="bi bi-wallet2 me-1"></i>Tujuan pengembalian dana: <strong>{{ $order->refund_method }}</strong> ({{ $order->refund_account }})
+                                </small>
+                            @endif
+                            @if ($order->refund_reason)
+                                <small class="text-muted d-block mt-1"><i class="bi bi-chat-left-text me-1"></i>Alasan refund: {{ $order->refund_reason }}</small>
+                            @endif
+                        @endif
                     </div>
-                @endauth
+                    <div class="col-md-3 text-md-end">
+                        <small class="text-muted d-block">Total Pembayaran</small>
+                        <span class="ek-price fs-5">Rp {{ number_format($order->total_harga, 0, ',', '.') }}</span>
+                        @if ($order->diskon > 0)
+                            <small class="text-success d-block">Hemat Rp {{ number_format($order->diskon, 0, ',', '.') }}</small>
+                        @endif
+                    </div>
+                    <div class="col-md-2 text-md-end d-flex flex-column gap-2">
+                        @if ($order->status_pembayaran === 'Sudah Bayar')
+                            <a href="{{ route('customer.ticket', $order) }}" class="btn btn-ek-primary w-100">Lihat Tiket</a>
+                            @if ($order->canRequestRefund())
+                                <button type="button" class="btn btn-outline-danger btn-sm w-100"
+                                        data-bs-toggle="modal" data-bs-target="#refundModal{{ $order->id }}">
+                                    Ajukan Refund
+                                </button>
+                            @else
+                                <span class="small text-muted text-center">Sudah dipakai</span>
+                            @endif
+                        @elseif ($order->status_pembayaran === 'Belum Bayar')
+                            <a href="{{ route('customer.pay', $order) }}" class="btn btn-ek-primary w-100">Bayar</a>
+                            <form action="{{ route('customer.order.cancel', $order) }}" method="POST" onsubmit="return confirm('Batalkan pesanan ini?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-outline-danger btn-sm w-100">Batalkan</button>
+                            </form>
+                        @elseif ($order->status_pembayaran === 'Menunggu Refund')
+                            <span class="badge bg-info-subtle text-info border py-2">Menunggu Admin</span>
+                        @elseif ($order->status_pembayaran === 'Dibatalkan')
+                            <span class="badge bg-danger-subtle text-danger border py-2">Kedaluwarsa</span>
+                        @else
+                            <span class="badge bg-light text-muted border py-2">Dana Direfund</span>
+                        @endif
+                    </div>
+                </div>
             </div>
-    </nav>
 
-
-    <div class="container py-3">
-        <h4>History User</h4>
-        <div class="accordion custom-accordion mb-5" id="accordionPanelsStayOpenExample">              
-            <!-- Metode Pembayaran -->
-            <div class="accordion-item mb-3">   
-                <h2 class="accordion-header">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#panelsStayOpen-collapseOne" aria-expanded="false" aria-controls="panelsStayOpen-collapseOne">
-                    Besok Konser - 02 May 2026, 14:00 - 23:00
-                </button>
-                </h2>
-                <div id="panelsStayOpen-collapseOne" class="accordion-collapse collapse">
-                <div class="accordion-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h5 class="mb-1">Kategori Tiket</h5>
-                            <p class="mb-0">VIP Ticket</p>
-                            <p class="mb-0">Quantity:1</p>
-                            <p class="mb-0">Price: Rp 500.000</p>
-                            <p class="mb-0">Payment Method: Credit Card</p>
-                            <p class="mb-0">Order Date: 01 May 2026</p>
-                            <div class="d-flex gap-3">
-                                        <a class="text-primary text-decoration-none" href="/TampilanTiket">my ticket</a>
-                                    </div>                            
+            @if ($order->canRequestRefund())
+                <div class="modal fade" id="refundModal{{ $order->id }}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content rounded-4 border-0 shadow">
+                            <div class="modal-header">
+                                <h5 class="modal-title fw-bold">Ajukan Refund Tiket</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <form action="{{ route('customer.order.refund', $order) }}" method="POST">
+                                @csrf
+                                <div class="modal-body">
+                                    <div class="alert alert-info small py-2 mb-3">
+                                        <i class="bi bi-info-circle me-1"></i>
+                                        Dana sebesar <strong>Rp {{ number_format($order->total_harga, 0, ',', '.') }}</strong> akan dikembalikan ke rekening / e-wallet tujuan yang Anda isi dalam <strong>1–3 hari kerja</strong> setelah disetujui Admin. Tiket pada order ini akan dibatalkan.
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold small">Tujuan Pengembalian Dana (Bank / E-Wallet)</label>
+                                        <select name="refund_method" class="form-select" required>
+                                            <option value="" disabled selected>-- Pilih Bank atau E-Wallet --</option>
+                                            <option value="Transfer Bank BCA">Transfer Bank BCA</option>
+                                            <option value="Transfer Bank Mandiri">Transfer Bank Mandiri</option>
+                                            <option value="Transfer Bank BNI">Transfer Bank BNI</option>
+                                            <option value="Transfer Bank BRI">Transfer Bank BRI</option>
+                                            <option value="GoPay">GoPay</option>
+                                            <option value="OVO">OVO</option>
+                                            <option value="DANA">DANA</option>
+                                            <option value="ShopeePay">ShopeePay</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold small">Nomor Rekening / No. E-Wallet &amp; Nama Pemilik</label>
+                                        <input type="text" name="refund_account" class="form-control" placeholder="Contoh: 1234567890 a.n. Budi Santoso" required minlength="5">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold small">Alasan Pengajuan Refund</label>
+                                        <textarea name="refund_reason" class="form-control" rows="3" placeholder="Jelaskan alasan pembatalan / pengajuan refund..." required minlength="5"></textarea>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                                    <button type="submit" class="btn btn-danger">Kirim Pengajuan Refund</button>
+                                </div>
+                            </form>
                         </div>
                     </div>
                 </div>
-                </div>
+            @endif
+        @empty
+            <div class="ek-card text-center py-5">
+                <i class="bi bi-ticket-perforated fs-1 text-muted mb-2 d-block"></i>
+                <h5 class="fw-bold">Belum ada pesanan tiket</h5>
+                <p class="text-muted mb-3">Yuk temukan konser atau event favoritmu sekarang.</p>
+                <a href="{{ route('events.index') }}" class="btn btn-ek-primary px-4">Eksplor Event</a>
             </div>
-
-        </div>
+        @endforelse
     </div>
-
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-
-
-</body>
-</html>
+</div>
+@endsection

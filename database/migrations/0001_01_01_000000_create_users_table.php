@@ -6,16 +6,20 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('name');
             $table->string('email')->unique();
-            $table->enum('role_pengguna', ['Customer', 'Organizer', 'Admin']);
+            $table->string('no_hp')->nullable();
+            $table->string('nomor_identitas')->nullable();
+            $table->date('tanggal_lahir')->nullable();
+            $table->enum('jenis_kelamin', ['laki-laki', 'perempuan'])->nullable();
+            $table->enum('role_pengguna', ['Customer', 'Organizer', 'Admin'])->default('Customer');
+            $table->enum('status_akun', ['Aktif', 'Nonaktif'])->default('Aktif');
+            $table->enum('organizer_request_status', ['none', 'pending', 'approved', 'rejected'])->default('none');
+            $table->text('organizer_reason')->nullable();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->rememberToken();
@@ -38,9 +42,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('users');

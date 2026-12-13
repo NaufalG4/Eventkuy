@@ -1,218 +1,199 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Dashboard Organizer</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+@extends('layouts.organizer')
 
-    <style>
-        @media (min-width: 992px) {
-            .sidebar {
-                width: 250px;
-                min-height: 100vh;
-                transition: margin-left .3s ease;
-            }
+@section('title', 'Dashboard Organizer')
+@section('page_title', 'Dashboard Organizer')
 
-            .sidebar-collapsed .sidebar {
-                margin-left: -250px;
-            }
-        }
-        .layout { overflow-x: hidden; }
-        .sidebar .nav-link { color: #adb5bd; border-radius: .5rem; }
-        .sidebar .nav-link:hover { color: #fff; background: rgba(255,255,255,.08); }
-        .sidebar .nav-link.active { color: #fff; background: #0d6efd; }
-    </style>
-</head>
-<body>
+@section('content')
+<div class="container-fluid px-2 px-lg-4">
+    <div class="mb-4">
+        <h2 class="fw-bold">Selamat datang, {{ auth()->user()->name }}</h2>
+        <p class="text-muted mb-0">Ringkasan event, grafik penjualan tiket, dan pendapatan Anda.</p>
+    </div>
 
-    <div class="layout d-lg-flex">
-
-        <aside class="sidebar offcanvas-lg offcanvas-start bg-dark text-white flex-shrink-0"
-               tabindex="-1" id="sidebar" aria-labelledby="sidebarLabel">
-
-            <div class="offcanvas-header border-bottom border-secondary">
-                <h5 class="offcanvas-title" id="sidebarLabel">Dashboard Organizer</h5>
-                <button type="button" class="btn-close btn-close-white"
-                        data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close"></button>
-            </div>
-
-            <div class="offcanvas-body d-flex flex-column p-3">
-                <ul class="nav nav-pills flex-column gap-1 mb-auto">
-                    <li class="nav-item">
-                        <a href="/Dashboard" class="nav-link active" aria-current="page">
-                            Dashboard
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/KelolaEvent" class="nav-link">
-                            Kelola Event
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/KelolaKategori" class="nav-link">
-                            Kelola Kategori
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/Moderasi" class="nav-link">
-                            Moderasi
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/DaftarPeserta" class="nav-link">
-                            Daftar Peserta
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/Penjualan" class="nav-link">
-                            Penjualan
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/ValidasiTiket" class="nav-link">
-                            Validasi Tiket
-                        </a>
-                    </li>
-                </ul>
-
-                <hr class="border-secondary">
-                <form action="/logout" method="POST">
-                    @csrf
-                    <button type="submit" class="btn btn-outline-danger w-100">
-                        <i class="bi bi-box-arrow-left me-2"></i>Logout
-                    </button>
-                </form>
-            </div>
-        </aside>
-
-        <div class="flex-grow-1 min-vw-0">
-
-            <nav class="navbar bg-light border-bottom">
-                <div class="container-fluid">
-                    <button class="btn btn-outline-secondary" type="button"
-                            id="sidebarToggle" aria-controls="sidebar" aria-label="Toggle menu">
-                        <i class="bi bi-list fs-5"></i>
-                    </button>
-                    <span class="navbar-brand mb-0 h1 ms-2 me-auto">Dashboard Organizer</span>
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Total Event</p>
+                    <h3 class="fw-bold mb-0">{{ $totalEvents }}</h3>
                 </div>
-            </nav>
-
-            <main class="container-fluid p-3 p-lg-4">
-                <main class="container-fluid px-5 mb-4">
-                    <div class="row mb-2">
-                        <div class="col">
-                            <h2>Selamat datang, Organizer</h2>
-                        </div>
-                    </div>
-                    <div class="row gy-4 justify-content-center">
-                        <div class="col-6 col-md-3">
-                            <div class="card w-100 text-decoration-none">
-                                <div class="card-header">
-                                    <h5 class="card-title">Total Event</h5>
-                                </div>
-                                <div class="card-body">
-                                    <h5 class="card-title">7</h5>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-6 col-md-3">
-                            <div class="card  w-100 text-decoration-none">
-                                <div class="card-header">
-                                    <h5 class="card-title">Total Tiket</h5>
-                                </div>
-                                <div class="card-body">
-                                    <h5 class="card-title">8300</h5>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-6 col-md-3">
-                            <div class="card  w-100 text-decoration-none">
-                                <div class="card-header">
-                                    <h5 class="card-title">Total Pendapatan</h5>
-                                </div>
-                                <div class="card-body">
-                                    <h5 class="card-title">Rp500.000.000,-</h5>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-6 col-md-3">
-                            <div class="card  w-100 text-decoration-none">
-                                <div class="card-header">
-                                    <h5 class="card-title">Tiket Terjual</h5>
-                                </div>
-                                <div class="card-body">
-                                    <h5 class="card-title">5400</h5>
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-                </main>
-                <main class="container-fluid px-5">
-                    <div class="row gy-4 justify-content-center">
-                        <div class="col-12">
-                            <img src="https://assets.loket.com/images/ss/1793172547_WZh70P.jpg" class="d-block w-100 mb-2" alt="...">
-                            <h2>Besok Konser</h2>
-                            <div class="d-flex align-items-center gap-4">
-                                <div class="progress w-100" role="progressbar" aria-label="Basic example" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100">
-                                    <div class="progress-bar" style="width: 75%"></div>
-                                </div>
-                                <span class="me-2">200/1000</span>
-                            </div>
-                        </div>
-                    </div>
-                </main>
-                <div class="container px-5 mt-3">
-                    <div class="row mb-2">
-                        <div class="col">
-                            <h2>Akses Cepat</h2>
-                        </div>
-                    </div>
-                    <div class="row gy-4 justify-content-center">
-                        <a class="col-6 col-md-3 text-decoration-none" href="/KelolaEvent">
-                            <div class="card w-100 text-decoration-none">
-                                <div class="card-body">
-                                    <h5 class="card-title text-center">Tambah Event</h5>
-                                </div>
-                            </div>
-                        </a>
-                        <a class="col-6 col-md-3 text-decoration-none" href="/ValidasiTiket">
-                            <div class="card w-100 text-decoration-none">
-                                <div class="card-body">
-                                    <h5 class="card-title text-center">Validasi Tiket</h5>
-                                </div>
-                            </div>
-                        </a>
-                        <a class="col-6 col-md-3 text-decoration-none" href="/Penjualan">
-                            <div class="card w-100 text-decoration-none">
-                                <div class="card-body">
-                                    <h5 class="card-title text-center">Pantau Penjualan</h5>
-                                </div>
-                            </div>
-                        </a>
-                    </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Tiket Terjual</p>
+                    <h3 class="fw-bold mb-0">{{ number_format($totalTiket, 0, ',', '.') }} <small class="text-muted fs-6">/ {{ number_format($totalKuota, 0, ',', '.') }}</small></h3>
                 </div>
-            </main>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Total Pendapatan</p>
+                    <h3 class="fw-bold text-success mb-0">Rp {{ number_format($totalPendapatan, 0, ',', '.') }}</h3>
+                </div>
+            </div>
         </div>
     </div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qr-scanner/1.4.2/qr-scanner.min.js"></script>
+    {{-- GRAFIK RINGKASAN PENJUALAN --}}
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0 fw-semibold">Grafik Penjualan Tiket &amp; Pendapatan per Event</h5>
+                </div>
+                <div class="card-body" style="height: 320px;">
+                    <canvas id="salesChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0 fw-semibold">Rasio Kuota Tiket</h5>
+                </div>
+                <div class="card-body d-flex align-items-center justify-content-center" style="height: 320px;">
+                    <canvas id="quotaChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
 
-    <script>
-        const toggleBtn = document.getElementById('sidebarToggle');
-        const sidebarEl = document.getElementById('sidebar');
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <a href="{{ route('organizer.events.create') }}" class="card text-decoration-none text-dark shadow-sm h-100">
+                <div class="card-body text-center py-4">
+                    <i class="bi bi-plus-circle fs-2 text-primary mb-2 d-block"></i>
+                    <h5 class="card-title mb-0">Tambah Event</h5>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="{{ route('organizer.tickets.validate') }}" class="card text-decoration-none text-dark shadow-sm h-100">
+                <div class="card-body text-center py-4">
+                    <i class="bi bi-qr-code-scan fs-2 text-success mb-2 d-block"></i>
+                    <h5 class="card-title mb-0">Validasi Tiket</h5>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="{{ route('organizer.participants') }}" class="card text-decoration-none text-dark shadow-sm h-100">
+                <div class="card-body text-center py-4">
+                    <i class="bi bi-people fs-2 text-info mb-2 d-block"></i>
+                    <h5 class="card-title mb-0">Peserta per Event</h5>
+                </div>
+            </a>
+        </div>
+    </div>
 
-        toggleBtn.addEventListener('click', () => {
-            if (window.innerWidth >= 992) {
-                document.documentElement.classList.toggle('sidebar-collapsed');
-            } else {
-                bootstrap.Offcanvas.getOrCreateInstance(sidebarEl).toggle();
+    <div class="card shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Ringkasan Event &amp; Total Peserta</h5>
+            <a href="{{ route('organizer.events') }}" class="btn btn-sm btn-outline-primary">Kelola Semua</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Judul Event</th>
+                        <th>Tanggal</th>
+                        <th>Venue</th>
+                        <th>Total Peserta</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($events->take(5) as $event)
+                        <tr>
+                            <td class="fw-semibold">{{ $event->judul }}</td>
+                            <td>{{ $event->tanggal_event->format('d M Y') }}</td>
+                            <td>{{ $event->venue }}</td>
+                            <td><span class="badge bg-primary">{{ number_format($event->categories->sum('terjual'), 0, ',', '.') }} Peserta</span></td>
+                            <td>
+                                <span class="badge {{ $event->status_event === 'Disetujui' ? 'bg-success' : ($event->status_event === 'Ditolak' ? 'bg-danger' : 'bg-warning text-dark') }}">
+                                    {{ $event->status_event }}
+                                </span>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">Belum ada event.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+@endsection
+
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+    const labels = @json($chartLabels);
+    const tiketData = @json($chartTiketTerjual);
+    const pendapatanData = @json($chartPendapatan);
+
+    new Chart(document.getElementById('salesChart'), {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Tiket Terjual',
+                    data: tiketData,
+                    backgroundColor: 'rgba(13, 110, 253, 0.75)',
+                    borderRadius: 6,
+                    yAxisID: 'y'
+                },
+                {
+                    label: 'Pendapatan (Rp)',
+                    data: pendapatanData,
+                    type: 'line',
+                    borderColor: '#198754',
+                    backgroundColor: 'rgba(25, 135, 84, 0.15)',
+                    tension: 0.3,
+                    yAxisID: 'y1'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    position: 'left',
+                    title: { display: true, text: 'Jumlah Tiket' }
+                },
+                y1: {
+                    beginAtZero: true,
+                    position: 'right',
+                    grid: { drawOnChartArea: false },
+                    title: { display: true, text: 'Pendapatan (Rp)' }
+                }
             }
-        });
+        }
+    });
 
-    </script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-</body>
-</html>
+    new Chart(document.getElementById('quotaChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Terjual', 'Sisa Kuota'],
+            datasets: [{
+                data: [{{ $totalTiket }}, {{ $sisaKuota }}],
+                backgroundColor: ['#e82868', '#e9ecef']
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+</script>
+@endpush

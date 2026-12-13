@@ -1,136 +1,114 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+@extends('layouts.customer')
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+@section('title', 'E-Tiket - EventKuy')
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kenwheeler/slick@v2.0.1/slick/slick.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kenwheeler/slick@v2.0.1/slick/slick-theme.css">
-
-    <script src="https://code.jquery.com/jquery-4.0.0.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/kenwheeler/slick@v2.0.1/slick/slick.min.js"></script>
-
-</head>
-<body>
-        
-
-   <nav class="navbar navbar-expand-lg bg-body-tertiary">
-            <div class="container-fluid">
-                <a class="navbar-brand" href="#">
-                    <img src="/img/EventKuy-Logo.png" height="50px" width="auto" alt="EventKuy Logo">
-                </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <li class="nav-item">
-                    <a class="nav-link active" aria-current="page" href="/Dashboardcus">Home</a>
-                    </li>
-
-                    @auth
-                        <li class="nav-item">
-                            <a class="nav-link" href="/HistoryUser">My History</a>
-                        </li>
-                    @endauth
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="/AllEvent">Eksplor Event</a>
-                    </li>
-
-                    
-                </ul>
-                <form class="d-flex" role="search">
-                    <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search"/>
-                    <button class="btn btn-outline-success" type="submit">Search</button>
-                </form>
-
-                @guest
-                    <div class="d-flex align-items-center ms-3">
-                        <a class="btn btn-outline-primary me-2" href="/SignIn">Sign in</a>
-                    </div>
-                @endguest
-
-                @auth
-                    <div class="d-flex align-items-center ms-3">
-                        <form action="{{ url('/logout') }}" method="POST">
-                            @csrf
-                            <button type="submit" class="btn btn-outline-danger me-2">Logout</button>
-                        </form>
-                    </div>
-                @endauth
-            </div>
-    </nav>
-
-
-    <div class="container p-3">
-        <div class="card w-100">
-            <div class="row g-0">
-
-                <div class="col-12 col-md-8">
-                    <ul class="list-group list-group-flush w-100">
-
-                        <li class="list-group-item py-3">
-                            <h5 class="card-title">Besok Konser</h5>
-                            <p class="card-text mb-0">02 May 2026, 14:00 - 23:00</p>
-                            <p class="card-text text-muted">Stadion Gelora Bung Karno, Jakarta</p>
-                        </li>
-
-                        <li class="list-group-item py-3 pb-0">
-                            <p class="mb-0 text-muted">Ticket Type</p>
-                            <h4>[VIP] VIP Ticket</h4>
-                            <p class="mb-0 text-muted">Customer Name</p>
-                            <h4>John Doe</h4>
-                            <p class="mb-0 text-muted">Price</p>
-                            <h4>Rp 500.000</h4>
-
-                            <div class="py-5"></div>
-
-                            <p>Disclaimer: This is a digital ticket. Please present it at the entrance.</p>
-                            
-                        </li>
-                    </ul>
-                </div>
-
-                <div class="col-12 col-md-4">
-                    <div style="background-color: #f8f9fa; border-left: 1px solid #dee2e6; height: 100%;">
-                        <div class="card-body d-flex flex-column align-items-center">
-                            <h5 class="card-title text-center">EventKuy</h5>
-                            <img src="/img/qr.webp" alt="" srcset="">
-                            
-                            <div class="d-flex justify-content-between gap-5 px-5">
-                                <div class="d-block">
-                                    <p class="mb-0 text-muted">Entrant code</p>
-                                    <h6>1GV-87H-39V</h6>
-                                </div>
-                                <div class="d-block">
-                                    <p class="mb-0 text-muted">Order No.</p>
-                                    <h6>C123456789</h6>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-        
-        <div class="w-100 mt-3 p-3">
-            <h4>Refund Disclaimer</h4>
-            <ul>
-                <li>Refunds are only available for events that have been canceled or postponed.</li>
-                <li>Refund requests must be submitted within 7 days of the event's cancellation or postponement announcement.</li>
-                <li>Refunds will be processed using the original payment method.</li>
-                <li>Processing time for refunds may take up to 14 business days.</li>
-                <li>EventKuy reserves the right to deny refund requests that do not meet the above criteria.</li>
-            </ul>
-        </div>
+@section('content')
+<div class="container my-4 my-lg-5">
+    <div class="ek-stepper no-print">
+        <span class="ek-step done"><i class="bi bi-check-circle-fill"></i> Data Pemesan</span>
+        <i class="bi bi-chevron-right text-muted"></i>
+        <span class="ek-step done"><i class="bi bi-check-circle-fill"></i> Pembayaran</span>
+        <i class="bi bi-chevron-right text-muted"></i>
+        <span class="ek-step active"><i class="bi bi-ticket-perforated-fill"></i> E-Tiket Terbit</span>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+        <div>
+            <h3 class="fw-bold mb-0">E-Tiket Anda</h3>
+            <small class="text-muted">Order No: {{ $order->order_number }}</small>
+        </div>
+        <button type="button" onclick="window.print()" class="btn btn-outline-primary rounded-pill px-3">
+            <i class="bi bi-printer me-1"></i>Cetak E-Tiket
+        </button>
+    </div>
 
-</body>
-</html>
+    @foreach ($order->tickets as $ticket)
+        @php
+            $ticketBadge = match ($ticket->status_tiket) {
+                'Aktif' => 'bg-success',
+                'Sudah Digunakan' => 'bg-dark',
+                default => 'bg-secondary',
+            };
+        @endphp
+        <div class="ek-ticket-stub mb-4">
+            <div class="row g-0">
+                <div class="col-md-8 p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1 mb-2">{{ $order->category->nama_kategori }}</span>
+                            <h4 class="fw-bold mb-1">{{ $order->event->judul }}</h4>
+                            <p class="text-muted small mb-0">
+                                <i class="bi bi-calendar-event me-1"></i>{{ $order->event->tanggal_event->format('d F Y') }}
+                                @if ($order->event->waktu_mulai) &bull; {{ $order->event->waktu_mulai }} @endif
+                            </p>
+                            <p class="text-muted small mb-0"><i class="bi bi-geo-alt me-1"></i>{{ $order->event->venue }}</p>
+                        </div>
+                        <span class="badge {{ $ticketBadge }} rounded-pill px-3 py-2">
+                            {{ $ticket->status_tiket }}
+                        </span>
+                    </div>
+
+                    <hr>
+                    <div class="row g-3 small">
+                        <div class="col-sm-4">
+                            <span class="text-muted d-block">Nama Pemegang Tiket</span>
+                            <strong class="fs-6">{{ $order->nama_pemesan }}</strong>
+                        </div>
+                        <div class="col-sm-4">
+                            <span class="text-muted d-block">Harga Tiket</span>
+                            <strong class="fs-6">Rp {{ number_format($order->category->harga, 0, ',', '.') }}</strong>
+                        </div>
+                        <div class="col-sm-4">
+                            <span class="text-muted d-block">Order No.</span>
+                            <strong class="fs-6">{{ $order->order_number }}</strong>
+                        </div>
+                    </div>
+                    <p class="small text-muted mt-4 mb-0">
+                        <i class="bi bi-info-circle me-1"></i>Tunjukkan QR Code atau Entrant Code di pintu masuk untuk pemindaian petugas.
+                    </p>
+                </div>
+
+                <div class="col-md-4 ek-ticket-qr-pane p-4 d-flex flex-column align-items-center justify-content-center text-center">
+                    <span class="fw-bold text-primary mb-2">EventKuy E-Ticket</span>
+                    <div class="qr-code-box bg-white p-2 rounded-3 shadow-sm mb-3 d-flex align-items-center justify-content-center"
+                         data-code="{{ $ticket->kode_tiket }}" style="width: 150px; height: 150px;">
+                        <img src="/img/qr.webp" alt="QR Tiket" class="img-fluid qr-fallback" style="max-width: 130px;">
+                    </div>
+                    <small class="text-muted">Entrant Code</small>
+                    <h5 class="fw-bolder text-dark tracking-wide mb-0">{{ $ticket->kode_tiket }}</h5>
+                </div>
+            </div>
+        </div>
+    @endforeach
+
+    <div class="ek-card p-4 bg-white no-print">
+        <h6 class="fw-bold mb-2">Ketentuan Refund &amp; Penggunaan Tiket</h6>
+        <ul class="mb-0 small text-muted">
+            <li>Pengajuan refund hanya tersedia selama tiket masih berstatus <strong>Aktif</strong> (belum digunakan untuk masuk area event).</li>
+            <li>Pengajuan refund ditinjau oleh Admin dan kuota tiket akan dikembalikan apabila disetujui.</li>
+            <li>Dana dikembalikan melalui metode pembayaran awal dalam 14 hari kerja.</li>
+        </ul>
+    </div>
+</div>
+@endsection
+
+@push('scripts')
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+    if (typeof QRCode !== 'undefined') {
+        document.querySelectorAll('.qr-code-box').forEach(function (box) {
+            const code = box.dataset.code;
+            if (!code) return;
+            box.innerHTML = '';
+            new QRCode(box, {
+                text: code,
+                width: 132,
+                height: 132,
+                colorDark: '#162238',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.M
+            });
+        });
+    }
+</script>
+@endpush

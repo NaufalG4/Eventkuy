@@ -1,154 +1,59 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Dashboard Organizer</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+@extends('layouts.organizer')
 
-    <style>
-        @media (min-width: 992px) {
-            .sidebar {
-                width: 250px;
-                min-height: 100vh;
-                transition: margin-left .3s ease;
-            }
+@section('title', 'Kelola Event')
+@section('page_title', 'Kelola Event')
 
-            .sidebar-collapsed .sidebar {
-                margin-left: -250px;
-            }
-        }
-        .layout { overflow-x: hidden; }
-        .sidebar .nav-link { color: #adb5bd; border-radius: .5rem; }
-        .sidebar .nav-link:hover { color: #fff; background: rgba(255,255,255,.08); }
-        .sidebar .nav-link.active { color: #fff; background: #0d6efd; }
-    </style>
-</head>
-<body>
+@section('content')
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Kelola Event</h2>
+    <a href="{{ route('organizer.events.create') }}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>Tambah Event
+    </a>
+</div>
 
-    <div class="layout d-lg-flex">
+@if (session('success'))
+    <div class="alert alert-success">{{ session('success') }}</div>
+@endif
 
-       <aside class="sidebar offcanvas-lg offcanvas-start bg-dark text-white flex-shrink-0"
-               tabindex="-1" id="sidebar" aria-labelledby="sidebarLabel">
-
-            <div class="offcanvas-header border-bottom border-secondary">
-                <h5 class="offcanvas-title" id="sidebarLabel">Dashboard Organizer</h5>
-                <button type="button" class="btn-close btn-close-white"
-                        data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close"></button>
-            </div>
-
-            <div class="offcanvas-body d-flex flex-column p-3">
-                <ul class="nav nav-pills flex-column gap-1 mb-auto">
-                    <li class="nav-item">
-                        <a href="/Dashboard" class="nav-link">
-                            Dashboard
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/KelolaEvent" class="nav-link active" aria-current="page">
-                            Kelola Event
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/KelolaKategori" class="nav-link">
-                            Kelola Kategori
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/Moderasi" class="nav-link">
-                            Moderasi
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/DaftarPeserta" class="nav-link">
-                            Daftar Peserta
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/Penjualan" class="nav-link">
-                            Penjualan
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/ValidasiTiket" class="nav-link">
-                            Validasi Tiket
-                        </a>
-                    </li>
-                </ul>
-
-                <hr class="border-secondary">
-                <form action="/logout" method="POST">
-                    @csrf
-                    <button type="submit" class="btn btn-outline-danger w-100">
-                        <i class="bi bi-box-arrow-left me-2"></i>Logout
-                    </button>
-                </form>
-            </div>
-        </aside>
-
-        <div class="flex-grow-1 min-vw-0">
-
-            <nav class="navbar bg-light border-bottom">
-                <div class="container-fluid">
-                    <button class="btn btn-outline-secondary" type="button"
-                            id="sidebarToggle" aria-controls="sidebar" aria-label="Toggle menu">
-                        <i class="bi bi-list fs-5"></i>
-                    </button>
-                    <span class="navbar-brand mb-0 h1 ms-2 me-auto">Dashboard Organizer</span>
-                </div>
-            </nav>
-
-            <main class="container-fluid p-3 p-lg-4">
-                <div class="d-flex align-items-center justify-content-between">
-                    <h1>Kelola Event</h1>
-                    <a href="/TambahEvent" class="btn btn-primary">Tambah Event</a>
-                </div>
-
-                <div class="table-responsive">
-                    <table class="table table-danger">
-                        <thead>
-                            <tr>
-                                <th scope="col">Nama Event</th>
-                                <th scope="col">Kota</th>
-                                <th scope="col">Tanggal</th>
-                                <th scope="col">Status</th>
-                                <th scope="col">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <th scope="row">Besok Konser</th>
-                                <td>Jakarta</td>
-                                <td>4 November</td>
-                                <td>Pending</td>
-                                <td>
-                                    <div class="d-flex gap-3">
-                                        <a class="text-primary text-decoration-none" href="/EditEvent">Edit</a>
-                                        <a class="text-danger text-decoration-none" href="">Delete</a>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </main>
-        </div>
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Judul</th>
+                    <th>Venue</th>
+                    <th>Tanggal</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($events as $event)
+                    <tr>
+                        <td class="fw-semibold">{{ $event->judul }}</td>
+                        <td>{{ $event->venue }}</td>
+                        <td>{{ $event->tanggal_event->format('d M Y') }}</td>
+                        <td>
+                            <span class="badge {{ $event->status_event === 'Disetujui' ? 'bg-success' : ($event->status_event === 'Ditolak' ? 'bg-danger' : 'bg-warning text-dark') }}">
+                                {{ $event->status_event }}
+                            </span>
+                        </td>
+                        <td class="d-flex gap-2">
+                            <a href="{{ route('organizer.events.edit', $event) }}" class="btn btn-sm btn-warning">Edit</a>
+                            <form action="{{ route('organizer.events.destroy', $event) }}" method="POST" onsubmit="return confirm('Hapus event ini?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
+                            </form>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">Belum ada event dibuat.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
     </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-
-    <script>
-        const toggleBtn = document.getElementById('sidebarToggle');
-        const sidebarEl = document.getElementById('sidebar');
-
-        toggleBtn.addEventListener('click', () => {
-            if (window.innerWidth >= 992) {
-                document.documentElement.classList.toggle('sidebar-collapsed');
-            } else {
-                bootstrap.Offcanvas.getOrCreateInstance(sidebarEl).toggle();
-            }
-        });
-    </script>
-</body>
-</html>
+</div>
+@endsection

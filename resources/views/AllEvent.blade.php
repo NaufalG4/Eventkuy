@@ -1,278 +1,116 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>All Event</title>
+@extends('layouts.customer')
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+@section('title', 'Eksplor Event - EventKuy')
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kenwheeler/slick@v2.0.1/slick/slick.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kenwheeler/slick@v2.0.1/slick/slick-theme.css">
-
-    <script src="https://code.jquery.com/jquery-4.0.0.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/kenwheeler/slick@v2.0.1/slick/slick.min.js"></script>
-    <style>
-        /* the slides */
-        .slick-slide {
-            margin: 0 27px;
-        }
-
-        /* the parent */
-        .slick-list {
-            margin: 0 -27px;
-        }
-
-        .slick-prev::before,
-        .slick-next::before {
-            color: rgba(0, 0, 0, 0.2);
-            font-size: 2.5rem;
-        }
-
-        .slick-prev,
-        .slick-next {
-            width: 2.5rem;
-            height: 2.5rem;
-            z-index: 2;
-        }
-
-        .slick-list {
-            width: 95%;
-            margin: 0 auto;
-        }
-
-        .slick-prev {
-            left: 0;
-        }
-
-        .slick-next {
-            right: 0;
-        }
-    </style>
-
-</head>
-<body>
-
- <nav class="navbar navbar-expand-lg bg-body-tertiary">
-            <div class="container-fluid">
-                <a class="navbar-brand" href="#">
-                    <img src="/img/EventKuy-Logo.png" height="50px" width="auto" alt="EventKuy Logo">
-                </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <li class="nav-item">
-                    <a class="nav-link active" aria-current="page" href="/Dashboardcus">Home</a>
-                    </li>
-
-                    @auth
-                        <li class="nav-item">
-                            <a class="nav-link" href="/HistoryUser">My History</a>
-                        </li>
-                    @endauth
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="/AllEvent">Eksplor Event</a>
-                    </li>
-
-                    
-                </ul>
-                <form class="d-flex" role="search">
-                    <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search"/>
-                    <button class="btn btn-outline-success" type="submit">Search</button>
-                </form>
-
-                @guest
-                    <div class="d-flex align-items-center ms-3">
-                        <a class="btn btn-outline-primary me-2" href="/SignIn">Sign in</a>
-                    </div>
-                @endguest
-
-                @auth
-                    <div class="d-flex align-items-center ms-3">
-                        <form action="{{ url('/logout') }}" method="POST">
-                            @csrf
-                            <button type="submit" class="btn btn-outline-danger me-2">Logout</button>
-                        </form>
-                    </div>
-                @endauth
-            </div>
-    </nav>
-
-
-  <main class="container-fluid px-5">
-        <div class="row mb-2">
-            <div class="col">
-                <h1>All Event</h1>
-            </div>
+@section('content')
+<div class="container my-4 my-lg-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+        <div>
+            <h2 class="fw-bold mb-1">Eksplor Event</h2>
+            <p class="text-muted mb-0">Temukan konser, festival, seminar, dan pameran sesuai minatmu.</p>
         </div>
-        <div class="row gy-4 justify-content-center">
-            <div class="col-12 col-md-3">
-                <a href="/CardClick" class="card h-100 text-decoration-none">
-                    <img src="https://i.pinimg.com/1200x/18/31/a3/1831a310d6a8536b7eaf1777b2ab8d3e.jpg" class="card-img-top" alt="...">
-                    <div class="card-body">
-                        <h5 class="card-title">Billie Eilish</h5>
-                        <p class="card-text">Lorem ipsum dolor, sit amet consectetur adipisicing elit. Omnis, vitae?</p>
-                    </div>
-                    <div class="card-footer">
-                        <p class="text-body-secondary mb-0">Mulai Dari</p>
-                        <h5 class="card-title">Rp850.000</h5>
-                    </div>
-                </a>
-            </div>
-            <div class="col-12 col-md-3">
-                <a href="/CardClick" class="card h-100 text-decoration-none">
-                    <img src="https://i.pinimg.com/1200x/18/31/a3/1831a310d6a8536b7eaf1777b2ab8d3e.jpg" class="card-img-top" alt="...">
-                    <div class="card-body">
-                        <h5 class="card-title">Billie Eilish</h5>
-                        <p class="card-text">Lorem ipsum dolor, sit amet consectetur adipisicing elit. Omnis, vitae?</p>
-                    </div>
-                    <div class="card-footer">
-                        <p class="text-body-secondary mb-0">Mulai Dari</p>
-                        <h5 class="card-title">Rp850.000</h5>
-                    </div>
-                </a>
-            </div>
-            <div class="col-12 col-md-3">
-                <a href="/CardClick" class="card h-100 text-decoration-none">
-                    <img src="https://i.pinimg.com/1200x/18/31/a3/1831a310d6a8536b7eaf1777b2ab8d3e.jpg" class="card-img-top" alt="...">
-                    <div class="card-body">
-                        <h5 class="card-title">Billie Eilish</h5>
-                        <p class="card-text">Lorem ipsum dolor, sit amet consectetur adipisicing elit. Omnis, vitae?</p>
-                    </div>
-                    <div class="card-footer">
-                        <p class="text-body-secondary mb-0">Mulai Dari</p>
-                        <h5 class="card-title">Rp850.000</h5>
-                    </div>
-                </a>
-            </div>
-            <div class="col-12 col-md-3">
-                <a href="/CardClick" class="card h-100 text-decoration-none">
-                    <img src="https://i.pinimg.com/1200x/18/31/a3/1831a310d6a8536b7eaf1777b2ab8d3e.jpg" class="card-img-top" alt="...">
-                    <div class="card-body">
-                        <h5 class="card-title">Billie Eilish</h5>
-                        <p class="card-text">Lorem ipsum dolor, sit amet consectetur adipisicing elit. Omnis, vitae?</p>
-                    </div>
-                    <div class="card-footer">
-                        <p class="text-body-secondary mb-0">Mulai Dari</p>
-                        <h5 class="card-title">Rp850.000</h5>
-                    </div>
-                </a>
-            </div>
-            <div class="col-12 col-md-3">
-                <a href="/CardClick" class="card h-100 text-decoration-none">
-                    <img src="https://i.pinimg.com/1200x/18/31/a3/1831a310d6a8536b7eaf1777b2ab8d3e.jpg" class="card-img-top" alt="...">
-                    <div class="card-body">
-                        <h5 class="card-title">Billie Eilish</h5>
-                        <p class="card-text">Lorem ipsum dolor, sit amet consectetur adipisicing elit. Omnis, vitae?</p>
-                    </div>
-                    <div class="card-footer">
-                        <p class="text-body-secondary mb-0">Mulai Dari</p>
-                        <h5 class="card-title">Rp850.000</h5>
-                    </div>
-                </a>
-            </div>
-            <div class="col-12 col-md-3">
-                <a href="/CardClick" class="card h-100 text-decoration-none">
-                    <img src="https://i.pinimg.com/1200x/18/31/a3/1831a310d6a8536b7eaf1777b2ab8d3e.jpg" class="card-img-top" alt="...">
-                    <div class="card-body">
-                        <h5 class="card-title">Billie Eilish</h5>
-                        <p class="card-text">Lorem ipsum dolor, sit amet consectetur adipisicing elit. Omnis, vitae?</p>
-                    </div>
-                    <div class="card-footer">
-                        <p class="text-body-secondary mb-0">Mulai Dari</p>
-                        <h5 class="card-title">Rp850.000</h5>
-                    </div>
-                </a>
-            </div>
-            <div class="col-12 col-md-3">
-                <a href="/CardClick" class="card h-100 text-decoration-none">
-                    <img src="https://i.pinimg.com/1200x/18/31/a3/1831a310d6a8536b7eaf1777b2ab8d3e.jpg" class="card-img-top" alt="...">
-                    <div class="card-body">
-                        <h5 class="card-title">Billie Eilish</h5>
-                        <p class="card-text">Lorem ipsum dolor, sit amet consectetur adipisicing elit. Omnis, vitae?</p>
-                    </div>
-                    <div class="card-footer">
-                        <p class="text-body-secondary mb-0">Mulai Dari</p>
-                        <h5 class="card-title">Rp850.000</h5>
-                    </div>
-                </a>
-            </div>
-            <div class="col-12 col-md-3">
-                <a href="/CardClick" class="card h-100 text-decoration-none">
-                    <img src="https://i.pinimg.com/1200x/18/31/a3/1831a310d6a8536b7eaf1777b2ab8d3e.jpg" class="card-img-top" alt="...">
-                    <div class="card-body">
-                        <h5 class="card-title">Billie Eilish</h5>
-                        <p class="card-text">Lorem ipsum dolor, sit amet consectetur adipisicing elit. Omnis, vitae?</p>
-                    </div>
-                    <div class="card-footer">
-                        <p class="text-body-secondary mb-0">Mulai Dari</p>
-                        <h5 class="card-title">Rp850.000</h5>
-                    </div>
-                </a>
-            </div>
+        <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fw-semibold">
+            Menampilkan {{ $events->count() }} event aktif
+        </span>
+    </div>
 
-        </div>
-        <div class="d-flex justify-content-center my-5">
-            <nav aria-label="Page navigation example">
-                <ul class="pagination">
-                    <li class="page-item"><a class="page-link" href="#">Previous</a></li>
-                    <li class="page-item"><a class="page-link" href="#">1</a></li>
-                    <li class="page-item"><a class="page-link" href="#">2</a></li>
-                    <li class="page-item"><a class="page-link" href="#">3</a></li>
-                    <li class="page-item"><a class="page-link" href="#">Next</a></li>
-                </ul>
-            </nav>
-        </div>
-    </main>
+    {{-- QUICK CATEGORY PILLS --}}
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <a href="{{ route('events.index', array_filter(['q' => $searchQuery, 'sort' => $sort !== 'terbaru' ? $sort : null])) }}"
+           class="ek-pill-link {{ $selectedCategory === '' ? 'active' : '' }}">
+            <i class="bi bi-grid"></i>Semua
+        </a>
+        @foreach ($availableCategories as $catName)
+            <a href="{{ route('events.index', array_filter(['q' => $searchQuery, 'kategori' => $catName, 'sort' => $sort !== 'terbaru' ? $sort : null])) }}"
+               class="ek-pill-link {{ $selectedCategory === $catName ? 'active' : '' }}">
+                <i class="bi bi-tag"></i>{{ $catName }}
+            </a>
+        @endforeach
+    </div>
 
-<script>
-        $(function() {
-            $('.recommended-event-carousel').slick({
-                dots: false,
-                arrows: true,
-                slidesToShow: 4,
-                responsive: [
-                    {
-                        breakpoint: 1024,
-                        settings: {
-                            slidesToShow: 3
-                        }
-                    },
-                    {
-                        breakpoint: 768,
-                        settings: {
-                            slidesToShow: 1
-                        }
-                    },
-                ]
-            });
-            $('.event-terdekat-carousel').slick({
-                dots: false,
-                arrows: true,
-                slidesToShow: 4,
-                responsive: [
-                    {
-                        breakpoint: 1024,
-                        settings: {
-                            slidesToShow: 3
-                        }
-                    },
-                    {
-                        breakpoint: 768,
-                        settings: {
-                            slidesToShow: 1
-                        }
-                    },
-                ]
-            });
-        });
-    </script>
+    {{-- SEARCH & FILTER BAR --}}
+    <div class="ek-card p-3 p-md-4 mb-4">
+        <form action="{{ route('events.index') }}" method="GET" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-search text-primary"></i></span>
+                    <input type="text" name="q" class="form-control" value="{{ $searchQuery }}" placeholder="Cari nama event, kota, atau venue...">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select name="kategori" class="form-select">
+                    <option value="">Semua Kategori Acara</option>
+                    @foreach ($availableCategories as $catName)
+                        <option value="{{ $catName }}" {{ $selectedCategory === $catName ? 'selected' : '' }}>
+                            {{ $catName }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="sort" class="form-select">
+                    <option value="terbaru" {{ $sort === 'terbaru' ? 'selected' : '' }}>Tanggal Terdekat</option>
+                    <option value="termurah" {{ $sort === 'termurah' ? 'selected' : '' }}>Harga Termurah</option>
+                    <option value="termahal" {{ $sort === 'termahal' ? 'selected' : '' }}>Harga Termahal</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-ek-primary w-100">Terapkan</button>
+                @if ($searchQuery !== '' || $selectedCategory !== '' || $sort !== 'terbaru')
+                    <a href="{{ route('events.index') }}" class="btn btn-outline-secondary" title="Reset Filter">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </a>
+                @endif
+            </div>
+        </form>
+    </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-  
+    @if (session('error'))
+        <div class="alert alert-warning">{{ session('error') }}</div>
+    @endif
 
-</body>
-</html>
+    <div class="row g-4">
+        @forelse ($events as $event)
+            @php $minPrice = $event->categories->min('harga'); @endphp
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                <a href="{{ route('events.show', $event) }}" class="ek-card ek-event-card d-flex flex-column text-decoration-none text-dark h-100">
+                    <div class="ek-event-thumb">
+                        <img src="{{ $event->banner_url }}" alt="{{ $event->judul }}">
+                        <span class="ek-date-badge">{{ $event->tanggal_event->format('d M Y') }}</span>
+                        <span class="ek-badge-cat">{{ $event->kategori_event }}</span>
+                    </div>
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <h6 class="fw-bold mb-1">{{ $event->judul }}</h6>
+                        <p class="text-muted small mb-2">
+                            <i class="bi bi-geo-alt-fill text-primary me-1"></i>{{ $event->venue }}
+                        </p>
+                        <div class="mb-3 d-flex flex-wrap gap-1">
+                            @foreach ($event->categories as $cat)
+                                <span class="badge bg-light text-dark border">{{ $cat->nama_kategori }}</span>
+                            @endforeach
+                        </div>
+                        <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+                            <div>
+                                <small class="text-muted d-block" style="font-size: 0.72rem;">Mulai dari</small>
+                                <span class="ek-price">
+                                    {{ $minPrice ? 'Rp ' . number_format($minPrice, 0, ',', '.') : 'Gratis' }}
+                                </span>
+                            </div>
+                            <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2">Lihat</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        @empty
+            <div class="col-12">
+                <div class="ek-card text-center py-5">
+                    <i class="bi bi-calendar-x fs-1 text-muted mb-2 d-block"></i>
+                    <h5 class="fw-bold">Event tidak ditemukan</h5>
+                    <p class="text-muted mb-3">Coba ubah kata kunci atau filter kategori acaramu.</p>
+                    <a href="{{ route('events.index') }}" class="btn btn-ek-primary">Reset Pencarian</a>
+                </div>
+            </div>
+        @endforelse
+    </div>
+</div>
+@endsection

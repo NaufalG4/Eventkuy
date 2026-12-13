@@ -1,144 +1,99 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Dashboard Organizer</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+@extends('layouts.organizer')
 
-    <style>
-        @media (min-width: 992px) {
-            .sidebar {
-                width: 250px;
-                min-height: 100vh;
-                transition: margin-left .3s ease;
-            }
+@section('title', 'Validasi Tiket')
+@section('page_title', 'Validasi Tiket')
 
-            .sidebar-collapsed .sidebar {
-                margin-left: -250px;
-            }
-        }
-        .layout { overflow-x: hidden; }
-        .sidebar .nav-link { color: #adb5bd; border-radius: .5rem; }
-        .sidebar .nav-link:hover { color: #fff; background: rgba(255,255,255,.08); }
-        .sidebar .nav-link.active { color: #fff; background: #0d6efd; }
-    </style>
-</head>
-<body>
+@section('content')
+<div class="d-flex flex-column align-items-center justify-content-center py-4">
+    <h2 class="mb-3">Validasi Tiket</h2>
+    <p class="text-muted text-center mb-4">Scan QR Code tiket peserta dengan kamera atau masukkan kode tiket secara manual.</p>
 
-    <div class="layout d-lg-flex">
+    @if ($errors->any())
+        <div class="alert alert-danger w-100" style="max-width: 520px;">
+            {{ $errors->first() }}
+        </div>
+    @endif
 
-      <aside class="sidebar offcanvas-lg offcanvas-start bg-dark text-white flex-shrink-0"
-               tabindex="-1" id="sidebar" aria-labelledby="sidebarLabel">
-
-            <div class="offcanvas-header border-bottom border-secondary">
-                <h5 class="offcanvas-title" id="sidebarLabel">Dashboard Organizer</h5>
-                <button type="button" class="btn-close btn-close-white"
-                        data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close"></button>
+    <div class="card shadow-sm w-100" style="max-width: 520px;">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="fw-semibold small text-muted">Pilih Metode Check-in</span>
+                <button type="button" class="btn btn-outline-primary btn-sm" id="toggleScannerBtn">
+                    <i class="bi bi-qr-code-scan me-1"></i>Scan QR via Kamera
+                </button>
             </div>
 
-            <div class="offcanvas-body d-flex flex-column p-3">
-                <ul class="nav nav-pills flex-column gap-1 mb-auto">
-                    <li class="nav-item">
-                        <a href="/Dashboard" class="nav-link">
-                            Dashboard
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/KelolaEvent" class="nav-link">
-                            Kelola Event
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/KelolaKategori" class="nav-link">
-                            Kelola Kategori
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/Moderasi" class="nav-link">
-                            Moderasi
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/DaftarPeserta" class="nav-link">
-                            Daftar Peserta
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/Penjualan" class="nav-link">
-                            Penjualan
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/ValidasiTiket" class="nav-link active" aria-current="page">
-                            Validasi Tiket
-                        </a>
-                    </li>
-                </ul>
-
-                <hr class="border-secondary">
-                <form action="/logout" method="POST">
-                    @csrf
-                    <button type="submit" class="btn btn-outline-danger w-100">
-                        <i class="bi bi-box-arrow-left me-2"></i>Logout
-                    </button>
-                </form>
+            <div id="qrScannerWrapper" class="d-none mb-3">
+                <div id="qr-reader" class="rounded overflow-hidden border" style="width: 100%;"></div>
+                <small class="text-muted d-block text-center mt-2">Arahkan kamera ke QR Code pada E-Tiket peserta.</small>
             </div>
-        </aside>
-        <div class="flex-grow-1 min-vw-0">
 
-            <nav class="navbar bg-light border-bottom">
-                <div class="container-fluid">
-                    <button class="btn btn-outline-secondary" type="button"
-                            id="sidebarToggle" aria-controls="sidebar" aria-label="Toggle menu">
-                        <i class="bi bi-list fs-5"></i>
-                    </button>
-                    <span class="navbar-brand mb-0 h1 ms-2 me-auto">Dashboard Organizer</span>
+            <form action="{{ route('organizer.tickets.check') }}" method="POST" id="validateTicketForm">
+                @csrf
+                <div class="mb-3">
+                    <label for="kode_tiket" class="form-label fw-semibold">Kode Tiket</label>
+                    <input type="text" class="form-control form-control-lg text-uppercase" id="kode_tiket" name="kode_tiket"
+                           value="{{ old('kode_tiket') }}" placeholder="Contoh: 1GV-87H-39V" required autofocus>
                 </div>
-            </nav>
-
-            <main class="container-fluid p-3 p-lg-4">
-                <div class="d-flex flex-column align-items-center justify-content-center gap-4">
-                    <h1>Validasi Tiket</h1>
-                    <div class="bg-secondary rounded" style="width: 300px; height: 300px;"></div>
-                    <a href="/HasilValidasi" class="btn btn-primary mb-3 w-50">Scan Tiket</a>
-                </div>
-            </main>
+                <button type="submit" class="btn btn-primary w-100">Validasi Tiket</button>
+            </form>
         </div>
     </div>
+</div>
+@endsection
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qr-scanner/1.4.2/qr-scanner.min.js"></script>
+@push('scripts')
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+    const toggleBtn = document.getElementById('toggleScannerBtn');
+    const wrapper = document.getElementById('qrScannerWrapper');
+    const codeInput = document.getElementById('kode_tiket');
+    const form = document.getElementById('validateTicketForm');
+    let html5QrCode = null;
+    let scanning = false;
 
-    <script>
-        const toggleBtn = document.getElementById('sidebarToggle');
-        const sidebarEl = document.getElementById('sidebar');
+    async function stopScanner() {
+        if (html5QrCode && scanning) {
+            try {
+                await html5QrCode.stop();
+                await html5QrCode.clear();
+            } catch (e) {}
+            scanning = false;
+        }
+        wrapper.classList.add('d-none');
+        toggleBtn.innerHTML = '<i class="bi bi-qr-code-scan me-1"></i>Scan QR via Kamera';
+    }
 
-        toggleBtn.addEventListener('click', () => {
-            if (window.innerWidth >= 992) {
-                document.documentElement.classList.toggle('sidebar-collapsed');
-            } else {
-                bootstrap.Offcanvas.getOrCreateInstance(sidebarEl).toggle();
-            }
-        });
+    toggleBtn?.addEventListener('click', async () => {
+        if (scanning) {
+            await stopScanner();
+            return;
+        }
+        if (typeof Html5Qrcode === 'undefined') {
+            alert('Library scanner kamera gagal dimuat. Pastikan koneksi internet aktif atau masukkan kode secara manual.');
+            return;
+        }
 
-        const videoElem = document.querySelector('video');
-        const qrScanner = new QrScanner(
-            videoElement,
-            result => {
-                // Callback ketika QR code berhasil dibaca
-                console.log('Hasil QR:', result.data);
-                resultElement.innerText = result.data;
-            },
-            {
-                highlightScanRegion: true, // Menampilkan kotak highlight area scan
-                highlightCodeOutline: true, // Menampilkan garis tepi pada QR code yang terdeteksi
-            }
-        );
+        wrapper.classList.remove('d-none');
+        toggleBtn.innerHTML = '<i class="bi bi-x-circle me-1"></i>Tutup Kamera';
+        html5QrCode = new Html5Qrcode('qr-reader');
 
-    </script>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-
-</body>
-</html>
+        try {
+            await html5QrCode.start(
+                { facingMode: 'environment' },
+                { fps: 10, qrbox: { width: 220, height: 220 } },
+                async (decodedText) => {
+                    codeInput.value = decodedText.trim().toUpperCase();
+                    await stopScanner();
+                    form.submit();
+                },
+                () => {}
+            );
+            scanning = true;
+        } catch (err) {
+            alert('Tidak dapat mengakses kamera. Pastikan izin kamera diizinkan di browser.');
+            await stopScanner();
+        }
+    });
+</script>
+@endpush

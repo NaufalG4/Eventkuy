@@ -1,155 +1,110 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Daftar Peserta</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+@extends('layouts.organizer')
 
-    <style>
-        @media (min-width: 992px) {
-            .sidebar {
-                width: 250px;
-                min-height: 100vh;
-                transition: margin-left .3s ease;
-            }
+@section('title', 'Daftar Peserta')
+@section('page_title', 'Daftar Peserta per Event')
 
-            .sidebar-collapsed .sidebar {
-                margin-left: -250px;
-            }
-        }
-        .layout { overflow-x: hidden; }
-        .sidebar .nav-link { color: #adb5bd; border-radius: .5rem; }
-        .sidebar .nav-link:hover { color: #fff; background: rgba(255,255,255,.08); }
-        .sidebar .nav-link.active { color: #fff; background: #0d6efd; }
-    </style>
-</head>
-<body>
-
-    <div class="layout d-lg-flex">
-
-        <aside class="sidebar offcanvas-lg offcanvas-start bg-dark text-white flex-shrink-0"
-               tabindex="-1" id="sidebar" aria-labelledby="sidebarLabel">
-
-            <div class="offcanvas-header border-bottom border-secondary">
-                <h5 class="offcanvas-title" id="sidebarLabel">Dashboard Organizer</h5>
-                <button type="button" class="btn-close btn-close-white"
-                        data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close"></button>
-            </div>
-
-            <div class="offcanvas-body d-flex flex-column p-3">
-                <ul class="nav nav-pills flex-column gap-1 mb-auto">
-                    <li class="nav-item">
-                        <a href="/Dashboard" class="nav-link">
-                            Dashboard
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/KelolaEvent" class="nav-link">
-                            Kelola Event
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/KelolaKategori" class="nav-link">
-                            Kelola Kategori
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/Moderasi" class="nav-link">
-                            Moderasi
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/DaftarPeserta" class="nav-link active" aria-current="page">
-                            Daftar Peserta
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/Penjualan" class="nav-link">
-                            Penjualan
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/ValidasiTiket" class="nav-link">
-                            Validasi Tiket
-                        </a>
-                    </li>
-                </ul>
-
-                <hr class="border-secondary">
-                <form action="/logout" method="POST">
-                    @csrf
-                    <button type="submit" class="btn btn-outline-danger w-100">
-                        <i class="bi bi-box-arrow-left me-2"></i>Logout
-                    </button>
-                </form>
-            </div>
-        </aside>
-
-        <div class="flex-grow-1 min-vw-0">
-
-            <nav class="navbar bg-light border-bottom">
-                <div class="container-fluid">
-                    <button class="btn btn-outline-secondary" type="button"
-                            id="sidebarToggle" aria-controls="sidebar" aria-label="Toggle menu">
-                        <i class="bi bi-list fs-5"></i>
-                    </button>
-                    <span class="navbar-brand mb-0 h1 ms-2 me-auto">Dashboard Organizer</span>
-                </div>
-            </nav>
-
-            <main class="container-fluid p-3 p-lg-4">
-                <div class="d-flex align-items-center justify-content-between">
-                    <h1 class="text-center">Peserta Besok Konser</h1>
-                </div>
-
-                <div class="table-responsive">
-                    <table class="table table-danger">
-                        <thead>
-                            <tr>
-                                <th scope="col">Nama Peserta</th>
-                                <th scope="col">Email Peserta</th>
-                                <th scope="col">Tanggal</th>
-                                <th scope="col">Tipe Tiket</th>
-                                <th scope="col">Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <th scope="row">Rika Siti Haliza</th>
-                                <td>rika@example.com</td>
-                                <td>4 November</td>
-                                <td>Regular</td>
-                                <td><span class="badge text-bg-success">Confirmed</span></td>
-                            </tr>
-                            <tr>
-                                <th scope="row">Rika Siti Haliza</th>
-                                <td>rika@example.com</td>
-                                <td>4 November</td>
-                                <td>Regular</td>
-                                <td><span class="badge text-bg-warning">Unconfirmed</span></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </main>
-        </div>
+@section('content')
+<div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center mb-4 gap-3">
+    <div>
+        <h2 class="fw-bold mb-1">Daftar Peserta per Event</h2>
+        <p class="text-muted mb-0">Filter acara, cari nama/kode tiket peserta, atau export daftar absensi ke CSV.</p>
     </div>
+    <div class="d-flex flex-wrap gap-2">
+        <form action="{{ route('organizer.participants') }}" method="GET" class="d-flex flex-wrap gap-2">
+            <input type="text" name="q" value="{{ $search ?? '' }}" class="form-control" style="width: 220px;" placeholder="Cari nama, email, kode tiket...">
+            <select name="event_id" class="form-select" style="width: 210px;" onchange="this.form.submit()">
+                <option value="">Semua Event</option>
+                @foreach ($allEvents as $ev)
+                    <option value="{{ $ev->id }}" {{ (string) ($eventId ?? '') === (string) $ev->id ? 'selected' : '' }}>
+                        {{ $ev->judul }}
+                    </option>
+                @endforeach
+            </select>
+            <button type="submit" class="btn btn-primary">Filter</button>
+            @if (! empty($search) || ! empty($eventId))
+                <a href="{{ route('organizer.participants') }}" class="btn btn-outline-secondary">Reset</a>
+            @endif
+        </form>
+        <a href="{{ route('organizer.participants.export', array_filter(['event_id' => $eventId ?? null, 'q' => $search ?? null])) }}"
+           class="btn btn-success">
+            <i class="bi bi-file-earmark-spreadsheet me-1"></i>Export CSV
+        </a>
+    </div>
+</div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-
-    <script>
-        const toggleBtn = document.getElementById('sidebarToggle');
-        const sidebarEl = document.getElementById('sidebar');
-
-        toggleBtn.addEventListener('click', () => {
-            if (window.innerWidth >= 992) {
-                document.documentElement.classList.toggle('sidebar-collapsed');
-            } else {
-                bootstrap.Offcanvas.getOrCreateInstance(sidebarEl).toggle();
-            }
-        });
-    </script>
-</body>
-</html>
+<div class="accordion" id="participantsAccordion">
+    @forelse ($events as $index => $event)
+        @php
+            $totalPesertaEvent = $event->orders->sum('quantity');
+            $totalTransaksiEvent = $event->orders->count();
+        @endphp
+        <div class="accordion-item mb-3 border rounded shadow-sm overflow-hidden">
+            <h2 class="accordion-header" id="heading-{{ $event->id }}">
+                <button class="accordion-button {{ $index === 0 ? '' : 'collapsed' }} bg-white" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#collapse-{{ $event->id }}"
+                        aria-expanded="{{ $index === 0 ? 'true' : 'false' }}" aria-controls="collapse-{{ $event->id }}">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center w-100 me-3 gap-2">
+                        <div>
+                            <span class="fw-bold">{{ $event->judul }}</span>
+                            <small class="text-muted d-block">{{ $event->tanggal_event->format('d M Y') }} &bull; {{ $event->venue }}</small>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <span class="badge bg-primary fs-6">{{ number_format($totalPesertaEvent, 0, ',', '.') }} Tiket</span>
+                            <span class="badge bg-light text-dark border">{{ $totalTransaksiEvent }} Transaksi</span>
+                        </div>
+                    </div>
+                </button>
+            </h2>
+            <div id="collapse-{{ $event->id }}" class="accordion-collapse collapse {{ $index === 0 ? 'show' : '' }}"
+                 aria-labelledby="heading-{{ $event->id }}" data-bs-parent="#participantsAccordion">
+                <div class="accordion-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Nama Peserta</th>
+                                    <th>Kategori</th>
+                                    <th>Jumlah</th>
+                                    <th>Kode Tiket</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse ($event->orders as $order)
+                                    <tr>
+                                        <td>
+                                            <div class="fw-semibold">{{ $order->nama_pemesan }}</div>
+                                            <small class="text-muted">{{ $order->email_pemesan }} &bull; {{ $order->no_hp_pemesan }}</small>
+                                        </td>
+                                        <td>{{ $order->category->nama_kategori }}</td>
+                                        <td>{{ $order->quantity }}</td>
+                                        <td>
+                                            @foreach ($order->tickets as $ticket)
+                                                @php
+                                                    $tBadge = match($ticket->status_tiket) {
+                                                        'Aktif' => 'bg-primary',
+                                                        'Sudah Digunakan' => 'bg-success',
+                                                        default => 'bg-secondary',
+                                                    };
+                                                @endphp
+                                                <span class="badge {{ $tBadge }}">
+                                                    {{ $ticket->kode_tiket }}
+                                                </span>
+                                            @endforeach
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted py-3">Belum ada transaksi peserta yang sesuai untuk event ini.</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @empty
+        <div class="alert alert-info">Belum ada event yang dibuat.</div>
+    @endforelse
+</div>
+@endsection

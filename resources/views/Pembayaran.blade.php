@@ -1,378 +1,233 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pembayaran</title>
+@extends('layouts.customer')
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+@section('title', 'Data Pemesan - EventKuy')
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kenwheeler/slick@v2.0.1/slick/slick.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kenwheeler/slick@v2.0.1/slick/slick-theme.css">
-
-    <script src="https://code.jquery.com/jquery-4.0.0.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/kenwheeler/slick@v2.0.1/slick/slick.min.js"></script>
-
-    <style>
-        /* 1. Paksa semua item accordion untuk memiliki border-radius di semua sudutnya */
-        .custom-accordion .accordion-item {
-            border-radius: 8px !important; /* Ubah angka ini sesuai tingkat kebulatan yang diinginkan */
-            margin-bottom: 10px; /* Memberi jarak antar item agar bentuk rounded-nya terlihat jelas */
-            border: 1px solid rgba(0,0,0,.125) !important; /* Memastikan border bawah tetap muncul */
-        }
-
-        /* 2. Sesuaikan header/tombol accordion agar mengikuti kebulatan itemnya saat ditutup */
-        .custom-accordion .accordion-button {
-            border-top-left-radius: 8px !important;
-            border-top-right-radius: 8px !important;
-            border-bottom-left-radius: 8px !important;
-            border-bottom-right-radius: 8px !important;
-        }
-
-        /* 3. Ketika accordion dibuka (active/expanded), kembalikan sudut bawah tombol menjadi siku-siku 
-            agar menyatu dengan rapi dengan konten di bawahnya */
-        .custom-accordion .accordion-button:not(.collapsed) {
-            border-bottom-left-radius: 0px !important;
-            border-bottom-right-radius: 0px !important;
-        }
-
-        /* 4. Pastikan bagian konten bawah (body) juga memiliki rounded di sudut bawahnya */
-        .custom-accordion .accordion-item:last-of-type .accordion-collapse {
-            border-bottom-left-radius: 8px !important;
-            border-bottom-right-radius: 8px !important;
-        }
-    </style>
-</head>
-<body>
-        
-
-    <nav class="navbar navbar-expand-lg bg-body-tertiary">
-            <div class="container-fluid">
-                <a class="navbar-brand" href="#">
-                    <img src="/img/EventKuy-Logo.png" height="50px" width="auto" alt="EventKuy Logo">
-                </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <li class="nav-item">
-                    <a class="nav-link active" aria-current="page" href="/Dashboardcus">Home</a>
-                    </li>
-
-                    @auth
-                        <li class="nav-item">
-                            <a class="nav-link" href="/HistoryUser">My History</a>
-                        </li>
-                    @endauth
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="/AllEvent">Eksplor Event</a>
-                    </li>
-
-                    
-                </ul>
-                <form class="d-flex" role="search">
-                    <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search"/>
-                    <button class="btn btn-outline-success" type="submit">Search</button>
-                </form>
-
-                @guest
-                    <div class="d-flex align-items-center ms-3">
-                        <a class="btn btn-outline-primary me-2" href="/SignIn">Sign in</a>
-                    </div>
-                @endguest
-
-                @auth
-                    <div class="d-flex align-items-center ms-3">
-                        <form action="{{ url('/logout') }}" method="POST">
-                            @csrf
-                            <button type="submit" class="btn btn-outline-danger me-2">Logout</button>
-                        </form>
-                    </div>
-                @endauth
-            </div>
-    </nav>
-
-    
-    <div class="container">
-        <img src="https://assets.loket.com/neo/production/images/banner/20260710180442_6a50d1ca9d9bd.jpeg" class="d-block w-100" alt="...">
+@section('content')
+<div class="container my-4 my-lg-5">
+    <div class="ek-stepper">
+        <span class="ek-step active"><i class="bi bi-1-circle-fill"></i> Data Pemesan</span>
+        <i class="bi bi-chevron-right text-muted"></i>
+        <span class="ek-step"><i class="bi bi-2-circle"></i> Pembayaran</span>
+        <i class="bi bi-chevron-right text-muted"></i>
+        <span class="ek-step"><i class="bi bi-3-circle"></i> E-Tiket Terbit</span>
     </div>
 
-    <div class="container mt-3 mb-4">
-        <div class="row mb-4">
-            <div class="col-12 col-md-8">
-                <h1>Judul Event</h1>
-                <div class="card w-100">
-                    <div class="card-header">
-                        <b>Pengunjung</b>
-                    </div>
-                    <ul class="list-group list-group-flush d-flex flex-row flex-wrap pb-3">
-                        <div class="col-12 p-3 pb-0 ">
-                            <h5>Day 2 - 12 Desember 2026 - PRESALE</h5>
-                        </div>
-                        <li class="list-group-item col-6">
-                            <label for="nama" class="form-label"><b>Nama Lengkap</b></label>
-                            <input type="text" class="form-control" id="nama" style="border: 1px solid black;" placeholder="Masukkan Nama Lengkap">
-
-                        </li>
-                        <li class="list-group-item col-6">
-                            <label for="email" class="form-label"><b>Email</b></label>
-                            <input type="email" class="form-control" id="email" style="border: 1px solid black;" placeholder="Masukkan Email">
-                        </li>
-                        <li class="list-group-item col-6">
-                            <label for="no_handphone" class="form-label"><b>No. Handphone</b></label>
-                            <input type="text" class="form-control" id="no_handphone" style="border: 1px solid black;" placeholder="Masukkan No. Handphone">
-                        </li>
-                        <li class="list-group-item col-6">
-                            <label for="nomor_identitas" class="form-label"><b>Nomor Identitas (KTP/SIM/Paspor)</b></label>
-                            <input type="text" class="form-control" id="nomor_identitas" style="border: 1px solid black;" placeholder="Masukkan Nomor Identitas">
-                        </li>
-                        <li class="list-group-item col-6">
-                            <label for="tanggal_lahir" class="form-label"><b>Tanggal Lahir</b></label>
-                            <input type="date" style="border: 1px solid black;" class="form-control w-12" id="tanggal_lahir" data-bs-toggle="datepicker" autocomplete="off" placeholder="Tanggal Lahir">
-                        </li>
-                        <li class="list-group-item col-6">
-                            <label for="jenis_kelamin" class="form-label"><b>Jenis Kelamin</b></label>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="jenis_kelamin" id="laki-laki" value="laki-laki">
-                                <label class="form-check-label" for="laki-laki">
-                                    Laki-laki
-                                </label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="jenis_kelamin" id="perempuan" value="perempuan">
-                                <label class="form-check-label" for="perempuan">
-                                    Perempuan
-                                </label>
-                            </div>
-                        </li>
-                    </ul>
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="ek-card">
+                <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0 fw-bold">Detail Pemesan</h4>
+                    <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2">
+                        <i class="bi bi-person-check me-1"></i>Terisi otomatis dari Profil
+                    </span>
                 </div>
+                <div class="p-4">
+                    @if ($errors->any())
+                        <div class="alert alert-danger">
+                            <ul class="mb-0 ps-3 small">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
 
-                <h4>Metode Pembayaran</h4>
-                <div class="accordion custom-accordion mb-5" id="accordionPanelsStayOpenExample">
-                            
-                    <!-- Metode Pembayaran -->
-                    <div class="accordion-item mb-3">   
-                        <h2 class="accordion-header">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#panelsStayOpen-collapseOne" aria-expanded="false" aria-controls="panelsStayOpen-collapseOne">
-                            Credit Card / Debit Card
-                        </button>
-                        </h2>
-                        <div id="panelsStayOpen-collapseOne" class="accordion-collapse collapse">
-                        <div class="accordion-body">
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <div>
-                                    <h5 class="">BCA</h5>
-                                </div>
-                                <div class="d-flex align-items-center gap-2">
-                                    <button class="btn btn-sm btn-primary ms-2 choosePayment" data-payment="BCA">Pilih</button>
-                                </div>
+                    @php
+                        $user = auth()->user();
+                        $defaultNama = old('nama_pemesan', $user->name ?? $lastOrder->nama_pemesan ?? '');
+                        $defaultEmail = old('email_pemesan', $user->email ?? $lastOrder->email_pemesan ?? '');
+                        $defaultHp = old('no_hp_pemesan', $user->no_hp ?? $lastOrder->no_hp_pemesan ?? '');
+                        $defaultIdentitas = old('nomor_identitas', $user->nomor_identitas ?? $lastOrder->nomor_identitas ?? '');
+                        $defaultTglLahir = old('tanggal_lahir', optional($user->tanggal_lahir)->format('Y-m-d') ?? optional($lastOrder?->tanggal_lahir)->format('Y-m-d') ?? '');
+                        $defaultGender = old('jenis_kelamin', $user->jenis_kelamin ?? $lastOrder->jenis_kelamin ?? '');
+                        $defaultMetode = old('metode_pembayaran', $lastOrder->metode_pembayaran ?? 'Transfer Bank');
+                        $subtotal = $category->harga * $quantity;
+                    @endphp
+
+                    <form action="{{ route('customer.checkout.store') }}" method="POST">
+                        @csrf
+                        <input type="hidden" name="ticket_category_id" value="{{ $category->id }}">
+                        <input type="hidden" name="quantity" value="{{ $quantity }}">
+
+                        <div class="mb-3">
+                            <label for="nama_pemesan" class="form-label fw-semibold small">Nama Lengkap</label>
+                            <input type="text" class="form-control" id="nama_pemesan" name="nama_pemesan"
+                                   value="{{ $defaultNama }}" required>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="email_pemesan" class="form-label fw-semibold small">Email (untuk E-Tiket)</label>
+                                <input type="email" class="form-control" id="email_pemesan" name="email_pemesan"
+                                       value="{{ $defaultEmail }}" required>
                             </div>
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <div>
-                                    <h5 class="">BNI</h5>
-                                </div>
-                                <div class="d-flex align-items-center gap-2">
-                                    <button class="btn btn-sm btn-primary ms-2 choosePayment" data-payment="BNI">Pilih</button>
-                                </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="no_hp_pemesan" class="form-label fw-semibold small">No. Handphone</label>
+                                <input type="text" class="form-control" id="no_hp_pemesan" name="no_hp_pemesan"
+                                       value="{{ $defaultHp }}" placeholder="08xxxxxxxxxx" required>
                             </div>
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <h5 class="">Mandiri</h5>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="nomor_identitas" class="form-label fw-semibold small">Nomor Identitas (KTP/SIM/Kartu Pelajar)</label>
+                            <input type="text" class="form-control" id="nomor_identitas" name="nomor_identitas"
+                                   value="{{ $defaultIdentitas }}" placeholder="Masukkan nomor identitas" required>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3 mb-md-0">
+                                <label for="tanggal_lahir" class="form-label fw-semibold small">Tanggal Lahir</label>
+                                <input type="date" class="form-control" id="tanggal_lahir" name="tanggal_lahir" value="{{ $defaultTglLahir }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small d-block">Jenis Kelamin</label>
+                                <div class="form-check form-check-inline mt-2">
+                                    <input class="form-check-input" type="radio" name="jenis_kelamin" id="laki-laki" value="laki-laki" {{ $defaultGender === 'laki-laki' ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="laki-laki">Laki-laki</label>
                                 </div>
-                                <div class="d-flex align-items-center gap-2">
-                                    <button class="btn btn-sm btn-primary ms-2 choosePayment" data-payment="Mandiri">Pilih</button>
+                                <div class="form-check form-check-inline mt-2">
+                                    <input class="form-check-input" type="radio" name="jenis_kelamin" id="perempuan" value="perempuan" {{ $defaultGender === 'perempuan' ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="perempuan">Perempuan</label>
                                 </div>
                             </div>
                         </div>
+
+                        {{-- KODE PROMO --}}
+                        <div class="mb-4 p-3 rounded-3 border bg-light">
+                            <label for="kode_promo" class="form-label fw-semibold small mb-2">
+                                <i class="bi bi-ticket-detailed text-primary me-1"></i>Punya Kode Promo? (Opsional)
+                            </label>
+                            <div class="input-group mb-2">
+                                <input type="text" class="form-control text-uppercase" id="kode_promo" name="kode_promo"
+                                       value="{{ old('kode_promo') }}" placeholder="Contoh: EVENTKUY20">
+                                <button class="btn btn-outline-primary fw-semibold" type="button" id="applyPromoBtn">Terapkan</button>
+                            </div>
+                            @if (isset($activePromos) && $activePromos->isNotEmpty())
+                                <div class="d-flex flex-wrap gap-1 align-items-center small">
+                                    <span class="text-muted me-1">Promo tersedia (1x per akun):</span>
+                                    @foreach ($activePromos as $p)
+                                        <button type="button" class="badge bg-white text-primary border promo-chip" data-code="{{ $p->kode }}" style="cursor:pointer;">
+                                            {{ $p->kode }} ({{ $p->tipe_diskon === 'persen' ? $p->nilai_diskon . '%' : 'Rp ' . number_format($p->nilai_diskon, 0, ',', '.') }})
+                                        </button>
+                                    @endforeach
+                                </div>
+                            @else
+                                <div class="small text-muted">Setiap kode promo berlaku 1x per akun. Tidak ada promo baru yang tersedia untuk akun ini saat ini.</div>
+                            @endif
+                            <div id="promoFeedback" class="small mt-2 d-none"></div>
                         </div>
-                    </div>
-    
-                    <div class="accordion-item mb-3">   
-                        <h2 class="accordion-header">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#panelsStayOpen-collapseTwo" aria-expanded="false" aria-controls="panelsStayOpen-collapseTwo">
-                            Virtual Account
-                        </button>
-                        </h2>
-                        <div id="panelsStayOpen-collapseTwo" class="accordion-collapse collapse">
-                        <div class="accordion-body">
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <div>
-                                    <h5 class="">BCA</h5>
-                                </div>
-                                <div class="d-flex align-items-center gap-2">
-                                    <button class="btn btn-sm btn-primary ms-2 choosePayment" data-payment="VA BCA">Pilih</button>
-                                </div>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <div>
-                                    <h5 class="">BNI</h5>
-                                </div>
-                                <div class="d-flex align-items-center gap-2">
-                                    <button class="btn btn-sm btn-primary ms-2 choosePayment" data-payment="VA BNI">Pilih</button>
-                                </div>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <h5 class="">Mandiri</h5>
-                                </div>
-                                <div class="d-flex align-items-center gap-2">
-                                    <button class="btn btn-sm btn-primary ms-2 choosePayment" data-payment="VA Mandiri">Pilih</button>
-                                </div>
-                            </div>
-                        </div>
-                        </div>
-                    </div>
-    
-                    <div class="accordion-item mb-3">   
-                        <h2 class="accordion-header">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#panelsStayOpen-collapseThree" aria-expanded="false" aria-controls="panelsStayOpen-collapseThree">
-                            E-Wallet
-                        </button>
-                        </h2>
-                        <div id="panelsStayOpen-collapseThree" class="accordion-collapse collapse">
-                        <div class="accordion-body">
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <div>
-                                    <h5 class="">Gopay</h5>
-                                </div>
-                                <div class="d-flex align-items-center gap-2">
-                                    <button class="btn btn-sm btn-primary ms-2 choosePayment" data-payment="Gopay">Pilih</button>
-                                </div>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <div>
-                                    <h5 class="">ShopeePay</h5>
-                                </div>
-                                <div class="d-flex align-items-center gap-2">
-                                    <button class="btn btn-sm btn-primary ms-2 choosePayment" data-payment="ShopeePay">Pilih</button>
-                                </div>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <h5 class="">Ovo</h5>
-                                </div>
-                                <div class="d-flex align-items-center gap-2">
-                                    <button class="btn btn-sm btn-primary ms-2 choosePayment" data-payment="Ovo">Pilih</button>
-                                </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold small d-block mb-2">Pilih Metode Pembayaran</label>
+                            <div class="row g-2">
+                                @php
+                                    $methods = [
+                                        ['val' => 'Transfer Bank', 'id' => 'pay_bank', 'icon' => 'bi-bank', 'desc' => 'BCA / Mandiri / BNI'],
+                                        ['val' => 'QRIS', 'id' => 'pay_qris', 'icon' => 'bi-qr-code-scan', 'desc' => 'Semua E-Wallet & Mobile Bank'],
+                                        ['val' => 'Virtual Account', 'id' => 'pay_va', 'icon' => 'bi-credit-card-2-front', 'desc' => 'Verifikasi otomatis'],
+                                    ];
+                                @endphp
+                                @foreach ($methods as $m)
+                                    <div class="col-md-4">
+                                        <input type="radio" class="btn-check" name="metode_pembayaran" id="{{ $m['id'] }}" value="{{ $m['val'] }}"
+                                               {{ $defaultMetode === $m['val'] ? 'checked' : '' }} required>
+                                        <label class="ek-pay-card" for="{{ $m['id'] }}">
+                                            <div class="d-flex align-items-center gap-2 mb-1">
+                                                <i class="bi {{ $m['icon'] }} text-primary fs-5"></i>
+                                                <strong class="small">{{ $m['val'] }}</strong>
+                                            </div>
+                                            <small class="text-muted d-block" style="font-size: 0.74rem;">{{ $m['desc'] }}</small>
+                                        </label>
+                                    </div>
+                                @endforeach
                             </div>
                         </div>
-                        </div>
-                    </div>
-    
-                    <div class="accordion-item mb-3">   
-                        <h2 class="accordion-header">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#panelsStayOpen-collapseFour" aria-expanded="false" aria-controls="panelsStayOpen-collapseFour">
-                            QR
-                        </button>
-                        </h2>
-                        <div id="panelsStayOpen-collapseFour" class="accordion-collapse collapse">
-                        <div class="accordion-body">
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <div>
-                                    <h5 class="">QRIS</h5>
-                                </div>
-                                <div class="d-flex align-items-center gap-2">
-                                    <button class="btn btn-sm btn-primary ms-2 choosePayment" data-payment="QRIS">Pilih</button>
-                                </div>
-                            </div>
-                        </div>
-                        </div>
-                    </div>
-    
-    
+
+                        <button type="submit" class="btn btn-ek-primary w-100 py-2">Lanjutkan ke Pembayaran</button>
+                    </form>
                 </div>
             </div>
-            <div class="col-12 col-md-4">
-                <div class="card w-100" style="position: sticky; top: 20px; z-index: 1020;">
-                    <div class="card-header text-center" style="background-color: #ff29db;color:white;">
-                        <b style="font-size: 14px;">10:00</b>
-                        <b style="font-size: 14px;">|</b>
-                        <b style="font-size: 14px;font-weight:normal;">Waktu Pemesanan Tersisa</b>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="ek-card sticky-top" style="top: 5.5rem;">
+                <img src="{{ $event->banner_url }}" class="w-100" style="height: 200px; object-fit: cover;" alt="{{ $event->judul }}">
+                <div class="p-4">
+                    <span class="badge bg-primary-subtle text-primary mb-2">{{ $event->kategori_event }}</span>
+                    <h5 class="fw-bold mb-1">{{ $event->judul }}</h5>
+                    <p class="text-muted small mb-3"><i class="bi bi-calendar-event me-1"></i>{{ $event->tanggal_event->format('d M Y') }} &bull; {{ $event->venue }}</p>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-2 small">
+                        <span class="text-muted">Kategori Tiket</span>
+                        <strong>{{ $category->nama_kategori }}</strong>
                     </div>
-                    <ul class="list-group list-group-flush pb-3">
-                        <div class="col-12 p-3 pb-0 ">
-                            <h5>Ringkasan Pesanan</h5>
-                        </div>
-                        <li class="list-group-item col-12 pb-0">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <figure>
-                                    <blockquote class="blockquote" style="font-size: 14px;">
-                                        <p>Day 2 - 12 Desember 2026 - PRESALE</p>
-                                    </blockquote>
-                                    <figcaption class="blockquote-footer">
-                                        Rp. 79.000 x 1
-                                    </figcaption>
-                                </figure>
-
-                                <h5 style="font-size: 14px;">Rp. 79.000</h5>
-                            </div>
-                        </li>
-                        <li class="list-group-item col-12 p-3">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <h5 class="text-muted" style="font-size: 14px;">Subtotal (1 tiket)</h5>
-
-                                <h5 style="font-size: 14px;">Rp. 79.000</h5>
-                            </div>
-                        </li>
-                        <li class="list-group-item col-12 p-3">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <h5  class="text-bold" style="font-size: 14px;"><b>Grand Total</b></h5>
-
-                                <h5 style="font-size: 14px;"><b>Rp. 79.000</b></h5>
-                            </div>
-                        </li>
-                        <li class="list-group-item col-12 p-3">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <h5  class="text-bold" style="font-size: 14px;"><b>Metode Pembayaran:</b></h5>
-
-                                <h5 style="font-size: 14px;"><b id="paymentMethod"></b></h5>
-                            </div>
-                        </li>
-                        <li class="list-group-item col-12 p-3">
-                            <div class="d-flex flex-column justify-content-between">
-                                <div class="form-check">
-                                <input class="form-check-input" type="checkbox" value="" id="flexCheckDefault" style="border: 1px solid black;">
-                                <label class="form-check-label" for="flexCheckDefault">
-                                    Saya setuju dengan Syarat dan Ketentuan yang berlaku di EventKuy
-                                </label>
-                                </div>
-                                <div class="form-check">
-                                <input class="form-check-input" type="checkbox" value="" id="flexCheckChecked" style="border: 1px solid black;">
-                                <label class="form-check-label" for="flexCheckChecked">
-                                    Saya setuju dengan Kebijakan Privasi & Pemrosesan data di EventKuy
-                                </label>
-                                </div>
-
-                                <a href="/Bayar" class="btn btn-secondary mt-3" >Bayar Sekarang</a> <!-- style="background-color: #ff29db;color:white;" -->
-                            </div>
-                        </li>
-                    </ul>
+                    <div class="d-flex justify-content-between mb-2 small">
+                        <span class="text-muted">Harga Satuan</span>
+                        <span>Rp {{ number_format($category->harga, 0, ',', '.') }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2 small">
+                        <span class="text-muted">Jumlah</span>
+                        <span>{{ $quantity }} tiket</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2 small d-none text-success" id="discountRow">
+                        <span>Diskon Promo</span>
+                        <strong id="discountAmount">- Rp 0</strong>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold">Total Pembayaran</span>
+                        <span class="ek-price fs-4" id="finalTotal">Rp {{ number_format($subtotal, 0, ',', '.') }}</span>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
+</div>
+@endsection
 
-    <script>
-        $(document).ready(function() {
-            $('.choosePayment').click(function() {
-                var paymentMethod = $(this).data('payment');
-                $('#paymentMethod').text(paymentMethod);
-            });
+@push('scripts')
+<script>
+    const subtotal = {{ $subtotal }};
+    const promoInput = document.getElementById('kode_promo');
+    const promoFeedback = document.getElementById('promoFeedback');
+    const discountRow = document.getElementById('discountRow');
+    const discountAmount = document.getElementById('discountAmount');
+    const finalTotal = document.getElementById('finalTotal');
+
+    async function validatePromo() {
+        const code = (promoInput.value || '').trim();
+        if (!code) {
+            promoFeedback.className = 'small mt-2 d-none';
+            discountRow.classList.add('d-none');
+            finalTotal.textContent = 'Rp ' + subtotal.toLocaleString('id-ID');
+            return;
+        }
+        const url = `{{ route('customer.promo.check') }}?kode=${encodeURIComponent(code)}&subtotal=${subtotal}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        promoFeedback.classList.remove('d-none');
+        if (data.valid) {
+            promoInput.value = data.kode;
+            promoFeedback.className = 'small mt-2 text-success fw-semibold';
+            promoFeedback.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i>${data.message}`;
+            discountRow.classList.remove('d-none');
+            discountAmount.textContent = '- Rp ' + data.diskon.toLocaleString('id-ID');
+            finalTotal.textContent = 'Rp ' + data.total.toLocaleString('id-ID');
+        } else {
+            promoFeedback.className = 'small mt-2 text-danger';
+            promoFeedback.innerHTML = `<i class="bi bi-x-circle-fill me-1"></i>${data.message}`;
+            discountRow.classList.add('d-none');
+            finalTotal.textContent = 'Rp ' + subtotal.toLocaleString('id-ID');
+        }
+    }
+
+    document.getElementById('applyPromoBtn')?.addEventListener('click', validatePromo);
+    document.querySelectorAll('.promo-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+            promoInput.value = btn.dataset.code;
+            validatePromo();
         });
-
-        $('#flexCheckDefault, #flexCheckChecked').change(function() {
-            if ($('#flexCheckDefault').is(':checked') && $('#flexCheckChecked').is(':checked') && $('#paymentMethod').text() !== '') {
-                $('a:contains("Bayar Sekarang")').removeClass('btn-secondary').addClass('btn-primary').css('background-color', '#ff29db');
-            } else {
-                $('a:contains("Bayar Sekarang")').removeClass('btn-primary').addClass('btn-secondary').css('background-color', '');
-            }
-        });
-    </script>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-
-</body>
-</html>
+    });
+</script>
+@endpush
